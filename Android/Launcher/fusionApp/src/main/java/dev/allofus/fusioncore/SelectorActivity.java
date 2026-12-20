@@ -39,6 +39,7 @@ import dev.allofus.fusioncore.tools.CrashDetector;
 import dev.allofus.fusioncore.tools.GoogleAuth;
 import dev.allofus.fusioncore.tools.ItchAuth;
 import dev.allofus.fusioncore.tools.LogBundle;
+import dev.allofus.fusioncore.tools.PluginInstaller;
 import dev.allofus.fusioncore.mods.ModCatalog;
 import dev.allofus.fusioncore.mods.ModDownloader;
 import dev.allofus.fusioncore.mods.ModStore;
@@ -150,6 +151,7 @@ public class SelectorActivity extends AppCompatActivity {
                     catalog = loaded;
                     targetInstalled = populateHome();
                     fetchCatalogAsync();
+                    checkForUpdateAsync();
                     if (getIntent().getBooleanExtra(EXTRA_LAUNCH_NOW, false)) {
                         getIntent().removeExtra(EXTRA_LAUNCH_NOW);
                         if (canLaunch()) {
@@ -269,6 +271,39 @@ public class SelectorActivity extends AppCompatActivity {
         launchHint.setText(getString(R.string.home_launch_countdown, countdownLeft));
         countdownLeft--;
         handler.postDelayed(countdownTick, 1000L);
+    }
+
+    /**
+     * TOH-Shell: shows the "new version" notice only when GitHub has a newer release with a launcher APK.
+     * The bundled DLL's version is the app's TOH-Shell version. Stops the auto-launch countdown so the notice is seen.
+     */
+    private void checkForUpdateAsync() {
+        final String current = PluginInstaller.bundledVersion(this);
+        new Thread(() -> {
+            ShellUpdateCheck.Update update = ShellUpdateCheck.fetch(current);
+            if (update == null) {
+                return;
+            }
+            runOnUiThread(() -> {
+                if (isFinishing() || isDestroyed()) {
+                    return;
+                }
+                stopCountdown();
+                TextView text = findViewById(R.id.home_update_text);
+                text.setText(getString(R.string.update_available_text, update.version, current));
+                findViewById(R.id.home_update_button).setOnClickListener(v -> {
+                    stopCountdown();
+                    android.widget.Toast.makeText(this, R.string.update_download_hint, android.widget.Toast.LENGTH_LONG).show();
+                    // The browser downloads the APK; Android then asks the player to install it over this app.
+                    try {
+                        startActivity(new Intent(Intent.ACTION_VIEW, android.net.Uri.parse(update.apkUrl)));
+                    } catch (Exception e) {
+                        openWebPage(update.apkUrl);
+                    }
+                });
+                findViewById(R.id.home_update_card).setVisibility(View.VISIBLE);
+            });
+        }, "shell-update-check").start();
     }
 
     /** Opens a web page in a custom tab, falling back to the default browser. */

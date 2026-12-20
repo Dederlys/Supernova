@@ -2,6 +2,10 @@
 <resources>
     <string name="app_name">TOH-Shell</string>
     <string name="home_subtitle">Among Us mod launcher</string>
+    <string name="update_available_title">A new version is available</string>
+    <string name="update_available_text">v%1$s (this app: v%2$s). Download the APK and install it over this one.</string>
+    <string name="update_button">Update</string>
+    <string name="update_download_hint">When the download finishes, open the APK from the notification and install it.</string>
     <string name="home_launch_title">Launch Among Us</string>
     <string name="home_launch_countdown">Starting in %1$d s. Tap Play to start now.</string>
     <string name="home_launch_tap">Ready. Tap Play to start.</string>

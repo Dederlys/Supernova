@@ -2,6 +2,10 @@
 <resources>
     <string name="app_name">TOH-Shell</string>
     <string name="home_subtitle">Among Us MOD ランチャー</string>
+    <string name="update_available_title">新しいバージョンがあります</string>
+    <string name="update_available_text">v%1$s が出ています（今は v%2$s）。APK をダウンロードして、上書きでインストールしてください。</string>
+    <string name="update_button">更新</string>
+    <string name="update_download_hint">ダウンロードが終わったら、通知から APK を開いてインストールしてください。</string>
     <string name="home_launch_title">Among Us を起動</string>
     <string name="home_launch_countdown">%1$d 秒後に起動します。プレイを押すとすぐ起動します。</string>
     <string name="home_launch_tap">準備ができました。プレイを押すと起動します。</string>

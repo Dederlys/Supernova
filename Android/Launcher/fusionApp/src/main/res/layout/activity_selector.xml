@@ -97,6 +97,42 @@
             android:layout_height="wrap_content"
             android:orientation="vertical">
 
+            <!-- New version notice: shown only when GitHub has a newer release with a launcher APK (ShellUpdateCheck) -->
+            <LinearLayout
+                android:id="@+id/home_update_card"
+                style="@style/Launcher.AccountCard"
+                android:visibility="gone">
+
+                <LinearLayout
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:orientation="vertical">
+
+                    <TextView
+                        style="@style/Launcher.TileLabel"
+                        android:text="@string/update_available_title"
+                        android:textColor="@color/lc_ember" />
+
+                    <TextView
+                        android:id="@+id/home_update_text"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:maxLines="2"
+                        android:ellipsize="end"
+                        android:textAppearance="?attr/textAppearanceBodyMedium"
+                        android:textColor="@color/lc_afterglow" />
+                </LinearLayout>
+
+                <Button
+                    android:id="@+id/home_update_button"
+                    style="@style/Widget.Launcher.Button.SmallPlate"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="10dp"
+                    android:text="@string/update_button" />
+            </LinearLayout>
+
             <TextView
                 style="@style/Launcher.SectionTitle"
                 android:text="@string/section_launch" />
