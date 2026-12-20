@@ -3,7 +3,7 @@
 スマホに入っている正規の Among Us を、[TownOfHost-Shell](https://github.com/sijimi2222/TownOfHost-Shell)（TOH-Shell）を読み込んだ状態で起動する Android アプリのソースです。
 Android launcher that starts the Among Us installed on the device with the TOH-Shell mod loaded.
 
-- 配布している APK は [TownOfHost-Shell の Releases](https://github.com/sijimi2222/TownOfHost-Shell/releases/latest) にあります（`TOH-Shell-Launcher_v*.apk`）。
+- 配布している APK は [TownOfHost-Shell の Releases](https://github.com/sijimi2222/TownOfHost-Shell/releases/latest) にあります（`TOH-Shell-Android-Launcher_v*.apk`）。
 - ゲーム本体は入っていません。先に Google Play から Among Us を入れておいてください。
 - Android 8.1 以降・arm64 の端末が対象です。
 
