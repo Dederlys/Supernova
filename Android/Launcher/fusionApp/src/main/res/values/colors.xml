@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <color name="staticSplashScreenBackgroundColor">#17143A</color>
+
+  <color name="lc_soot">#17143A</color>
+  <color name="lc_ash">#231E52</color>
+  <color name="lc_ash_raised">#2E2866</color>
+  <color name="lc_ash_line">#4A4185</color>
+  <color name="lc_cinder">#6B5FA8</color>
+  <color name="lc_ember">#FFB061</color>
+  <color name="lc_ember_dim">#4A2E3A</color>
+  <color name="lc_afterglow">#FFF6E8</color>
+  <color name="lc_slate">#CDBFEA</color>
+  <color name="lc_slate_dim">#8F82B8</color>
+  <color name="lc_cream">#F7EFDD</color>
+  <color name="lc_ink">#2B2340</color>
+  <color name="lc_error">#FF8A80</color>
+</resources>

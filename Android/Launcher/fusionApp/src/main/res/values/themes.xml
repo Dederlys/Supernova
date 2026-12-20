@@ -1,0 +1,215 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="Theme.Launcher" parent="Theme.Material3.Dark.NoActionBar">
+        <item name="android:windowBackground">@color/lc_soot</item>
+        <item name="android:colorBackground">@color/lc_soot</item>
+        <item name="android:textColorPrimary">@color/lc_afterglow</item>
+        <item name="android:textColorSecondary">@color/lc_slate</item>
+        <item name="android:statusBarColor">@color/lc_soot</item>
+        <item name="android:navigationBarColor">@color/lc_soot</item>
+
+        <item name="colorPrimary">@color/lc_ember</item>
+        <item name="colorOnPrimary">@color/lc_soot</item>
+        <item name="colorPrimaryContainer">@color/lc_ember_dim</item>
+        <item name="colorOnPrimaryContainer">@color/lc_afterglow</item>
+        <item name="colorSecondary">@color/lc_slate</item>
+        <item name="colorOnSecondary">@color/lc_soot</item>
+        <item name="colorSecondaryContainer">@color/lc_ash_raised</item>
+        <item name="colorOnSecondaryContainer">@color/lc_afterglow</item>
+        <item name="colorTertiary">@color/lc_slate</item>
+
+        <item name="colorSurface">@color/lc_soot</item>
+        <item name="colorOnSurface">@color/lc_afterglow</item>
+        <item name="colorOnSurfaceVariant">@color/lc_slate</item>
+        <item name="colorSurfaceContainerLowest">@color/lc_soot</item>
+        <item name="colorSurfaceContainerLow">@color/lc_ash</item>
+        <item name="colorSurfaceContainer">@color/lc_ash</item>
+        <item name="colorSurfaceContainerHigh">@color/lc_ash_raised</item>
+        <item name="colorSurfaceContainerHighest">@color/lc_ash_raised</item>
+        <item name="colorOutline">@color/lc_cinder</item>
+        <item name="colorOutlineVariant">@color/lc_ash_line</item>
+        <item name="colorError">@color/lc_error</item>
+        <item name="colorOnError">@color/lc_soot</item>
+
+        <item name="materialButtonOutlinedStyle">@style/Widget.Launcher.Button.Outlined</item>
+    </style>
+
+    <style name="Widget.Launcher.Button.Outlined" parent="Widget.Material3.Button.OutlinedButton">
+        <item name="android:textColor">@color/lc_afterglow</item>
+        <item name="strokeColor">@color/lc_cinder</item>
+        <item name="shapeAppearance">@style/ShapeAppearance.Launcher.Small</item>
+        <item name="android:minHeight">52dp</item>
+    </style>
+
+    <style name="Widget.Launcher.Button.Text" parent="Widget.Material3.Button.TextButton">
+        <item name="android:textColor">@color/lc_ember</item>
+    </style>
+
+    <style name="ShapeAppearance.Launcher.Small" parent="">
+        <item name="cornerFamily">rounded</item>
+        <item name="cornerSize">10dp</item>
+    </style>
+
+    <!-- Cream plates with pointed ends, like the TOH-Shell in-game menu buttons -->
+    <style name="ShapeAppearance.Launcher.Plate" parent="">
+        <item name="cornerFamily">cut</item>
+        <item name="cornerSize">50%</item>
+    </style>
+
+    <style name="Widget.Launcher.Button.Plate" parent="Widget.Material3.Button">
+        <item name="backgroundTint">@color/lc_cream</item>
+        <item name="android:textColor">@color/lc_ink</item>
+        <item name="android:textStyle">bold</item>
+        <item name="strokeColor">@color/lc_ink</item>
+        <item name="strokeWidth">2dp</item>
+        <item name="rippleColor">#33FF9A4D</item>
+        <item name="shapeAppearance">@style/ShapeAppearance.Launcher.Plate</item>
+        <item name="android:minHeight">54dp</item>
+    </style>
+
+    <!-- Tabs under the title art; the chosen one is drawn cream by SelectorActivity.showTab -->
+    <style name="Widget.Launcher.Button.Tab" parent="Widget.Material3.Button">
+        <item name="backgroundTint">#33FFFFFF</item>
+        <item name="android:textColor">@color/lc_afterglow</item>
+        <item name="android:textSize">14sp</item>
+        <item name="android:paddingStart">0dp</item>
+        <item name="android:paddingEnd">0dp</item>
+        <item name="android:minHeight">52dp</item>
+        <item name="android:paddingLeft">0dp</item>
+        <item name="android:paddingRight">0dp</item>
+        <item name="android:minWidth">0dp</item>
+        <item name="android:maxLines">1</item>
+        <item name="android:insetTop">0dp</item>
+        <item name="android:insetBottom">0dp</item>
+        <item name="strokeColor">@color/lc_ink</item>
+        <item name="strokeWidth">0dp</item>
+        <item name="shapeAppearance">@style/ShapeAppearance.Launcher.Tab</item>
+    </style>
+
+    <style name="ShapeAppearance.Launcher.Tab" parent="">
+        <item name="cornerFamily">rounded</item>
+        <item name="cornerSize">16dp</item>
+    </style>
+
+    <style name="Launcher.SectionTitle" parent="">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:layout_marginTop">22dp</item>
+        <item name="android:layout_marginBottom">12dp</item>
+        <item name="android:textSize">22sp</item>
+        <item name="android:textStyle">bold</item>
+        <item name="android:textColor">@color/lc_afterglow</item>
+    </style>
+
+    <style name="Launcher.Panel" parent="">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:orientation">vertical</item>
+        <item name="android:background">@drawable/lc_panel</item>
+        <item name="android:paddingStart">18dp</item>
+        <item name="android:paddingEnd">18dp</item>
+        <item name="android:paddingTop">16dp</item>
+        <item name="android:paddingBottom">16dp</item>
+    </style>
+
+    <style name="Launcher.PanelTitle" parent="">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:paddingBottom">10dp</item>
+        <item name="android:textSize">18sp</item>
+        <item name="android:textStyle">bold</item>
+        <item name="android:textColor">@color/lc_afterglow</item>
+    </style>
+
+    <style name="Launcher.PanelBody" parent="">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:textAppearance">?attr/textAppearanceBodyMedium</item>
+        <item name="android:textColor">@color/lc_slate</item>
+        <item name="android:lineSpacingExtra">4dp</item>
+    </style>
+
+    <style name="Launcher.Row" parent="">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:orientation">horizontal</item>
+        <item name="android:gravity">center_vertical</item>
+        <item name="android:minHeight">52dp</item>
+        <item name="android:paddingTop">4dp</item>
+        <item name="android:paddingBottom">4dp</item>
+    </style>
+
+    <style name="Launcher.RowLabel" parent="">
+        <item name="android:layout_width">96dp</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:textAppearance">@style/TextAppearance.Launcher.Label</item>
+    </style>
+
+    <style name="Launcher.Tile" parent="">
+        <item name="android:layout_width">0dp</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:layout_weight">1</item>
+        <item name="android:orientation">vertical</item>
+        <item name="android:background">@drawable/lc_tile</item>
+        <item name="android:paddingStart">16dp</item>
+        <item name="android:paddingEnd">12dp</item>
+        <item name="android:paddingTop">14dp</item>
+        <item name="android:paddingBottom">14dp</item>
+    </style>
+
+    <style name="Launcher.TileLabel" parent="">
+        <item name="android:layout_width">wrap_content</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:textSize">12sp</item>
+        <item name="android:letterSpacing">0.08</item>
+        <item name="android:textColor">@color/lc_ember</item>
+        <item name="android:textStyle">bold</item>
+    </style>
+
+    <style name="Launcher.TileValue" parent="">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">30dp</item>
+        <item name="android:layout_marginTop">4dp</item>
+        <item name="android:textSize">17sp</item>
+        <item name="android:maxLines">1</item>
+        <item name="android:autoSizeTextType">uniform</item>
+        <item name="android:autoSizeMinTextSize">11sp</item>
+        <item name="android:autoSizeMaxTextSize">17sp</item>
+        <item name="android:textStyle">bold</item>
+        <item name="android:textColor">@color/lc_afterglow</item>
+    </style>
+
+    <style name="Launcher.AccountCard" parent="">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:layout_marginTop">12dp</item>
+        <item name="android:orientation">horizontal</item>
+        <item name="android:gravity">center_vertical</item>
+        <item name="android:background">@drawable/lc_tile</item>
+        <item name="android:paddingStart">16dp</item>
+        <item name="android:paddingEnd">12dp</item>
+        <item name="android:paddingTop">12dp</item>
+        <item name="android:paddingBottom">12dp</item>
+    </style>
+
+    <style name="Widget.Launcher.Button.SmallPlate" parent="Widget.Launcher.Button.Plate">
+        <item name="android:minHeight">44dp</item>
+        <item name="android:minWidth">0dp</item>
+        <item name="android:paddingLeft">26dp</item>
+        <item name="android:paddingRight">26dp</item>
+        <item name="android:insetTop">0dp</item>
+        <item name="android:insetBottom">0dp</item>
+        <item name="android:textSize">14sp</item>
+    </style>
+
+    <!-- Status readout: label left, monospaced value right. -->
+    <style name="TextAppearance.Launcher.Label" parent="TextAppearance.Material3.LabelLarge">
+        <item name="android:textColor">@color/lc_slate</item>
+    </style>
+
+    <style name="TextAppearance.Launcher.Readout" parent="TextAppearance.Material3.BodyLarge">
+        <item name="android:fontFamily">monospace</item>
+        <item name="android:textColor">@color/lc_afterglow</item>
+        <item name="android:letterSpacing">0.02</item>
+    </style>
+</resources>

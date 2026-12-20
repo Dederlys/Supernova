@@ -1,0 +1,14 @@
+{
+  "schema": 1,
+  "mods": [
+    {
+      "id": "tohshell",
+      "name": "TOH-Shell",
+      "file": "TownOfHost-Shell.dll",
+      "summary": {
+        "ja": "ホストだけ導入すれば遊べる、Among Us の役職追加MOD。",
+        "en": "Host-only Among Us mod that adds custom roles."
+      }
+    }
+  ]
+}

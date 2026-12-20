@@ -1,0 +1,149 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android" xmlns:tools="http://schemas.android.com/tools">
+  <supports-screens android:smallScreens="true" android:normalScreens="true" android:largeScreens="true" android:xlargeScreens="true" android:anyDensity="true" />
+  <uses-permission android:name="android.permission.CHANGE_WIFI_MULTICAST_STATE"/>
+  <uses-permission android:name="android.permission.INTERNET"/>
+  <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE"/>
+  <!-- Voice chat (asked once by the launcher; the game only opens the microphone when the player turns it on) -->
+  <uses-permission android:name="android.permission.RECORD_AUDIO"/>
+  <!-- Screen recording from the mod's menu (the system asks for consent every time) -->
+  <uses-permission android:name="android.permission.FOREGROUND_SERVICE"/>
+  <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PROJECTION"/>
+  <!-- Package visibility is limited to what the launcher actually touches: the game it hosts,
+       and a browser for the itch.io sign-in page. -->
+  <queries>
+    <package android:name="com.innersloth.spacemafia" />
+    <intent>
+      <action android:name="android.intent.action.VIEW" />
+      <category android:name="android.intent.category.BROWSABLE" />
+      <data android:scheme="https" />
+    </intent>
+    <intent>
+      <action android:name="android.support.customtabs.action.CustomTabsService" />
+    </intent>
+  </queries>
+  <uses-feature android:glEsVersion="0x00030000" />
+  <uses-feature android:name="android.hardware.vulkan.version" android:required="false" />
+  <uses-feature android:name="android.software.home_screen" android:required="true" />
+  <uses-feature android:name="android.hardware.touchscreen" android:required="false" />
+    <!-- Nothing here is worth restoring on another device, and the itch.io sign-in token must not
+         leave the device through cloud or device-to-device backup. -->
+    <application android:label="@string/app_name" android:icon="@mipmap/app_icon" android:enableOnBackInvokedCallback="true" android:extractNativeLibs="true"
+        android:allowBackup="false">
+    <meta-data android:name="unity.splash-mode" android:value="0" />
+    <meta-data android:name="unity.splash-enable" android:value="False" />
+    <meta-data android:name="unity.launch-fullscreen" android:value="True" />
+    <meta-data android:name="unity.render-outside-safearea" android:value="True" />
+    <meta-data android:name="notch.config" android:value="portrait|landscape" />
+    <meta-data android:name="unity.auto-report-fully-drawn" android:value="true" />
+    <meta-data android:name="com.google.android.gms.version" android:value="12451000" />
+    <!-- Play Asset Delivery (bundled with the game) enables these two services in whatever
+         package it runs in and aborts the process when the package does not declare them.
+         Declared here so the enable step finds them already on. They must never be started:
+         the launcher's own class loader has no play-core classes, so instantiation would fail
+         with ClassNotFoundException before any foreground-service check. That holds as long
+         as the game's data ships as an install-time split, which needs no extraction. -->
+    <service android:name="com.google.android.play.core.assetpacks.AssetPackExtractionService"
+        android:exported="false" />
+    <service android:name="com.google.android.play.core.assetpacks.ExtractionForegroundService"
+        android:exported="false" />
+    <activity
+        android:name="dev.allofus.fusioncore.SelectorActivity"
+        android:theme="@style/Theme.Launcher" android:exported="true"
+        android:configChanges="mcc|mnc|locale|touchscreen|keyboard|keyboardHidden|navigation|orientation|screenLayout|uiMode|screenSize|smallestScreenSize|fontScale|layoutDirection|density"
+        >
+      <intent-filter>
+        <category android:name="android.intent.category.LAUNCHER" />
+        <action android:name="android.intent.action.MAIN" />
+      </intent-filter>
+    </activity>
+    <activity
+        android:name="dev.allofus.fusioncore.ItchAuthCallbackActivity"
+        android:theme="@android:style/Theme.Translucent.NoTitleBar"
+        android:launchMode="singleTask"
+        android:noHistory="true"
+        android:exported="true">
+      <intent-filter>
+        <action android:name="android.intent.action.VIEW" />
+        <category android:name="android.intent.category.DEFAULT" />
+        <category android:name="android.intent.category.BROWSABLE" />
+        <data android:scheme="tohshell" android:host="itch-auth" />
+      </intent-filter>
+    </activity>
+    <!-- Reached only through the Google sign-in tab's toolbar button (a PendingIntent of this app) -->
+    <activity
+        android:name="dev.allofus.fusioncore.GoogleAuthReturnActivity"
+        android:theme="@android:style/Theme.Translucent.NoTitleBar"
+        android:noHistory="true"
+        android:exported="false" />
+    <!-- Opened when the game asks for a fresh Google sign-in during play -->
+    <activity
+        android:name="dev.allofus.fusioncore.GoogleSignInStartActivity"
+        android:theme="@android:style/Theme.Translucent.NoTitleBar"
+        android:noHistory="true"
+        android:exported="false" />
+    <!-- Room links (tohshell://join/<code>) from the lobby's share button and Discord -->
+    <activity
+        android:name="dev.allofus.fusioncore.JoinLinkActivity"
+        android:theme="@android:style/Theme.Translucent.NoTitleBar"
+        android:launchMode="singleTask"
+        android:noHistory="true"
+        android:excludeFromRecents="true"
+        android:exported="true">
+      <intent-filter>
+        <action android:name="android.intent.action.VIEW" />
+        <category android:name="android.intent.category.DEFAULT" />
+        <category android:name="android.intent.category.BROWSABLE" />
+        <data android:scheme="tohshell" android:host="join" />
+      </intent-filter>
+    </activity>
+    <activity
+        android:name="dev.allofus.fusioncore.BootstrapActivity"
+        android:theme="@style/Theme.Launcher"
+        android:screenOrientation="locked"
+        android:configChanges="mcc|mnc|locale|touchscreen|keyboard|keyboardHidden|navigation|orientation|screenLayout|uiMode|screenSize|smallestScreenSize|fontScale|layoutDirection|density"
+        android:launchMode="singleTask"
+        android:exported="false" />
+    <activity
+        android:name="dev.allofus.fusioncore.GameSettingsActivity"
+        android:theme="@style/Theme.Launcher"
+        android:configChanges="mcc|mnc|locale|touchscreen|keyboard|keyboardHidden|navigation|orientation|screenLayout|uiMode|screenSize|smallestScreenSize|fontScale|layoutDirection|density"
+        android:exported="false" />
+    <!-- StubActivity for dynamic loading of unregistered activities -->
+    <activity
+        android:name="dev.allofus.fusioncore.StubActivity"
+        android:theme="@style/UnityThemeSelector"
+        android:configChanges="mcc|mnc|locale|touchscreen|keyboard|keyboardHidden|navigation|orientation|screenLayout|uiMode|screenSize|smallestScreenSize|fontScale|layoutDirection|density"
+        android:hardwareAccelerated="true"
+        android:launchMode="singleTask"
+        android:exported="false" />
+    <!-- Standard-launch stub for the game's secondary activities (ads, web sign-in) -->
+    <activity
+        android:name="dev.allofus.fusioncore.SecondaryStubActivity"
+        android:theme="@android:style/Theme.Translucent.NoTitleBar"
+        android:configChanges="mcc|mnc|locale|touchscreen|keyboard|keyboardHidden|navigation|orientation|screenLayout|uiMode|screenSize|smallestScreenSize|fontScale|layoutDirection|density"
+        android:hardwareAccelerated="true"
+        android:exported="false" />
+    <!-- Screen recording: consent screen and the foreground service Android requires during capture -->
+    <activity
+        android:name="dev.allofus.fusioncore.ScreenRecorder$ConsentActivity"
+        android:theme="@android:style/Theme.Translucent.NoTitleBar"
+        android:configChanges="mcc|mnc|locale|touchscreen|keyboard|keyboardHidden|navigation|orientation|screenLayout|uiMode|screenSize|smallestScreenSize|fontScale|layoutDirection|density"
+        android:excludeFromRecents="true"
+        android:exported="false" />
+    <service
+        android:name="dev.allofus.fusioncore.ScreenRecorder$CaptureService"
+        android:foregroundServiceType="mediaProjection"
+        android:exported="false" />
+    <!-- Read-only handle for the log bundle handed to the share sheet (cache/share only). -->
+    <provider
+        android:name="androidx.core.content.FileProvider"
+        android:authorities="${applicationId}.fileprovider"
+        android:exported="false"
+        android:grantUriPermissions="true">
+      <meta-data
+          android:name="android.support.FILE_PROVIDER_PATHS"
+          android:resource="@xml/file_paths" />
+    </provider>
+  </application>
+</manifest>

@@ -1,0 +1,434 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- TOH-Shell home: title art, a row of tabs (home / guide / settings / logs), and one page per tab.
+     View ids used by SelectorActivity are kept. -->
+<androidx.core.widget.NestedScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/selector_root"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@drawable/lc_home_bg"
+    android:fillViewport="true">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:paddingStart="4dp"
+        android:paddingEnd="4dp">
+
+        <!-- Title art (logo included in the picture) -->
+        <com.google.android.material.card.MaterialCardView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            app:cardCornerRadius="22dp"
+            app:cardElevation="0dp"
+            app:strokeWidth="2dp"
+            app:strokeColor="@color/lc_ink">
+
+            <ImageView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:adjustViewBounds="true"
+                android:scaleType="fitCenter"
+                android:src="@drawable/launcher_banner"
+                android:contentDescription="@string/app_name" />
+        </com.google.android.material.card.MaterialCardView>
+
+        <TextView
+            android:id="@+id/home_subtitle"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="10dp"
+            android:gravity="center_horizontal"
+            android:text="@string/home_subtitle"
+            android:textAppearance="@style/TextAppearance.Launcher.Label" />
+
+        <!-- Tabs -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="14dp"
+            android:orientation="horizontal">
+
+            <Button
+                android:id="@+id/tab_home"
+                style="@style/Widget.Launcher.Button.Tab"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:layout_marginEnd="4dp"
+                android:text="@string/tab_home" />
+
+            <Button
+                android:id="@+id/tab_guide"
+                style="@style/Widget.Launcher.Button.Tab"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:layout_marginStart="4dp"
+                android:layout_marginEnd="4dp"
+                android:text="@string/tab_guide" />
+
+            <Button
+                android:id="@+id/tab_settings"
+                style="@style/Widget.Launcher.Button.Tab"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:layout_marginStart="4dp"
+                android:layout_marginEnd="4dp"
+                android:text="@string/tab_settings" />
+
+            <Button
+                android:id="@+id/tab_logs"
+                style="@style/Widget.Launcher.Button.Tab"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:layout_marginStart="4dp"
+                android:text="@string/tab_logs" />
+        </LinearLayout>
+
+        <!-- ===== Home ===== -->
+        <LinearLayout
+            android:id="@+id/page_home"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical">
+
+            <TextView
+                style="@style/Launcher.SectionTitle"
+                android:text="@string/section_launch" />
+
+            <!-- Mods: shown only when the catalog has more than one -->
+            <TextView
+                android:id="@+id/home_mods_header"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginBottom="8dp"
+                android:text="@string/home_mods_header"
+                android:textAppearance="@style/TextAppearance.Launcher.Label"
+                android:visibility="gone" />
+
+            <LinearLayout
+                android:id="@+id/home_mod_list"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginBottom="8dp"
+                android:orientation="vertical"
+                android:visibility="gone" />
+
+            <!-- Two tiles: game and mod version -->
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="horizontal">
+
+                <LinearLayout
+                    style="@style/Launcher.Tile"
+                    android:layout_marginEnd="6dp">
+
+                    <TextView
+                        style="@style/Launcher.TileLabel"
+                        android:text="@string/tile_game" />
+
+                    <TextView
+                        android:id="@+id/home_game_version"
+                        style="@style/Launcher.TileValue"
+                        android:text="@string/loading" />
+                </LinearLayout>
+
+                <LinearLayout
+                    style="@style/Launcher.Tile"
+                    android:layout_marginStart="6dp">
+
+                    <TextView
+                        style="@style/Launcher.TileLabel"
+                        android:text="@string/tile_mod" />
+
+                    <TextView
+                        android:id="@+id/home_mod_version"
+                        style="@style/Launcher.TileValue"
+                        android:text="@string/loading" />
+                </LinearLayout>
+            </LinearLayout>
+
+            <!-- Google account: status on the left, a small cream plate on the right -->
+            <LinearLayout
+                android:id="@+id/selector_google_row"
+                style="@style/Launcher.AccountCard">
+
+                <ImageView
+                    android:layout_width="34dp"
+                    android:layout_height="34dp"
+                    android:layout_marginEnd="14dp"
+                    android:src="@drawable/ic_account"
+                    android:contentDescription="@null" />
+
+                <LinearLayout
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:orientation="vertical">
+
+                    <TextView
+                        style="@style/Launcher.TileLabel"
+                        android:text="@string/account_google" />
+
+                    <TextView
+                        android:id="@+id/selector_google_status"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:maxLines="2"
+                        android:ellipsize="end"
+                        android:text="@string/selector_itch_not_signed_in"
+                        android:textAppearance="?attr/textAppearanceBodyMedium"
+                        android:textColor="@color/lc_afterglow" />
+                </LinearLayout>
+
+                <Button
+                    android:id="@+id/selector_google_button"
+                    style="@style/Widget.Launcher.Button.SmallPlate"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="10dp"
+                    android:text="@string/selector_itch_sign_in" />
+            </LinearLayout>
+
+            <!-- itch.io: hidden by the code while itch.io sign-in is not available in this build -->
+            <LinearLayout
+                android:id="@+id/selector_itch_row"
+                style="@style/Launcher.AccountCard">
+
+                <LinearLayout
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:orientation="vertical">
+
+                    <TextView
+                        style="@style/Launcher.TileLabel"
+                        android:text="@string/home_row_itch" />
+
+                    <TextView
+                        android:id="@+id/selector_itch_status"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:maxLines="1"
+                        android:ellipsize="end"
+                        android:text="@string/selector_itch_not_signed_in"
+                        android:textAppearance="?attr/textAppearanceBodyMedium"
+                        android:textColor="@color/lc_afterglow" />
+                </LinearLayout>
+
+                <Button
+                    android:id="@+id/selector_itch_button"
+                    style="@style/Widget.Launcher.Button.SmallPlate"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="10dp"
+                    android:text="@string/selector_itch_sign_in" />
+            </LinearLayout>
+
+            <!-- Play plate -->
+            <com.google.android.material.card.MaterialCardView
+                android:id="@+id/home_launch_card"
+                android:layout_width="match_parent"
+                android:layout_height="76dp"
+                android:layout_marginTop="20dp"
+                android:clickable="true"
+                android:focusable="true"
+                app:cardElevation="0dp"
+                app:strokeWidth="3dp"
+                app:strokeColor="@color/lc_ink"
+                app:rippleColor="#33FF9A4D"
+                app:cardBackgroundColor="@color/lc_cream"
+                app:shapeAppearance="@style/ShapeAppearance.Launcher.Plate">
+
+                <LinearLayout
+                    android:layout_width="wrap_content"
+                    android:layout_height="match_parent"
+                    android:layout_gravity="center"
+                    android:orientation="horizontal"
+                    android:gravity="center_vertical">
+
+                    <ImageView
+                        android:layout_width="30dp"
+                        android:layout_height="30dp"
+                        android:layout_marginEnd="18dp"
+                        android:src="@drawable/ic_play"
+                        android:contentDescription="@null" />
+
+                    <!-- The game icon is still filled in by the code but not shown here -->
+                    <ImageView
+                        android:id="@+id/home_launch_icon"
+                        android:layout_width="0dp"
+                        android:layout_height="0dp"
+                        android:visibility="gone"
+                        android:contentDescription="@string/game_icon" />
+
+                    <TextView
+                        android:id="@+id/home_launch_title"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="@string/home_launch_title"
+                        android:textSize="24sp"
+                        android:textStyle="bold"
+                        android:letterSpacing="0.12"
+                        android:textColor="@color/lc_ink" />
+                </LinearLayout>
+            </com.google.android.material.card.MaterialCardView>
+
+            <TextView
+                android:id="@+id/home_launch_hint"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="12dp"
+                android:paddingStart="12dp"
+                android:paddingEnd="12dp"
+                android:gravity="center_horizontal"
+                android:text="@string/loading"
+                android:textAppearance="?attr/textAppearanceBodyMedium"
+                android:textColor="@color/lc_slate" />
+
+            <dev.allofus.fusioncore.ui.FuseView
+                android:id="@+id/home_launch_progress"
+                android:layout_width="match_parent"
+                android:layout_height="28dp"
+                android:layout_marginTop="4dp"
+                android:layout_marginStart="18dp"
+                android:layout_marginEnd="18dp"
+                android:importantForAccessibility="no" />
+
+            <TextView
+                android:id="@+id/selector_empty"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:gravity="center_horizontal"
+                android:text="@string/selector_target_not_installed"
+                android:textAppearance="?attr/textAppearanceBodyMedium"
+                android:textColor="?attr/colorError"
+                android:visibility="gone" />
+        </LinearLayout>
+
+        <!-- ===== Guide ===== -->
+        <LinearLayout
+            android:id="@+id/page_guide"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:visibility="gone">
+
+            <TextView
+                style="@style/Launcher.SectionTitle"
+                android:text="@string/section_guide" />
+
+            <LinearLayout style="@style/Launcher.Panel">
+
+                <TextView
+                    style="@style/Launcher.PanelTitle"
+                    android:text="@string/guide_steps_title" />
+
+                <TextView
+                    style="@style/Launcher.PanelBody"
+                    android:text="@string/guide_steps" />
+            </LinearLayout>
+
+            <LinearLayout
+                style="@style/Launcher.Panel"
+                android:layout_marginTop="14dp">
+
+                <TextView
+                    style="@style/Launcher.PanelTitle"
+                    android:text="@string/guide_host_title" />
+
+                <TextView
+                    style="@style/Launcher.PanelBody"
+                    android:text="@string/guide_host" />
+            </LinearLayout>
+
+            <LinearLayout
+                style="@style/Launcher.Panel"
+                android:layout_marginTop="14dp">
+
+                <TextView
+                    style="@style/Launcher.PanelTitle"
+                    android:text="@string/guide_credits_title" />
+
+                <TextView
+                    style="@style/Launcher.PanelBody"
+                    android:text="@string/guide_credits" />
+            </LinearLayout>
+        </LinearLayout>
+
+        <!-- ===== Settings ===== -->
+        <LinearLayout
+            android:id="@+id/page_settings"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:visibility="gone">
+
+            <TextView
+                style="@style/Launcher.SectionTitle"
+                android:text="@string/section_settings" />
+
+            <LinearLayout style="@style/Launcher.Panel">
+
+                <TextView
+                    style="@style/Launcher.PanelTitle"
+                    android:text="@string/game_settings_title" />
+
+                <TextView
+                    style="@style/Launcher.PanelBody"
+                    android:text="@string/settings_page_desc" />
+            </LinearLayout>
+
+            <Button
+                android:id="@+id/selector_action_settings"
+                style="@style/Widget.Launcher.Button.Plate"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="18dp"
+                android:text="@string/settings_page_open" />
+        </LinearLayout>
+
+        <!-- ===== Logs ===== -->
+        <LinearLayout
+            android:id="@+id/page_logs"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:visibility="gone">
+
+            <TextView
+                style="@style/Launcher.SectionTitle"
+                android:text="@string/section_logs" />
+
+            <LinearLayout style="@style/Launcher.Panel">
+
+                <TextView
+                    style="@style/Launcher.PanelTitle"
+                    android:text="@string/logs_page_title" />
+
+                <TextView
+                    style="@style/Launcher.PanelBody"
+                    android:text="@string/logs_page_desc" />
+            </LinearLayout>
+
+            <Button
+                android:id="@+id/home_share_logs"
+                style="@style/Widget.Launcher.Button.Plate"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="18dp"
+                android:text="@string/home_action_share_logs" />
+        </LinearLayout>
+
+        <Space
+            android:layout_width="match_parent"
+            android:layout_height="16dp" />
+    </LinearLayout>
+</androidx.core.widget.NestedScrollView>

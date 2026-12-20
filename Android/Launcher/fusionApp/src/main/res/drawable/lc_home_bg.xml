@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Night over the sea: purple at the top fading to deep blue, after the title art -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
+    <gradient
+        android:angle="270"
+        android:startColor="#3A2A6E"
+        android:centerColor="#231E55"
+        android:endColor="#121236" />
+</shape>
