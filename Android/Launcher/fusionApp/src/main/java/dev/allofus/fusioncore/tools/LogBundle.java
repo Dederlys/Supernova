@@ -44,6 +44,9 @@ import dev.allofus.fusioncore.R;
  * wrote next to it, the blackbox files of recent runs with the perf map of the same process,
  * the il2cpp method map, and this process's own logcat. The itch.io token file, shared
  * preferences and the BepInEx config directory are never touched.
+ *
+ * The game log, the crash notes, the blackbox files and the logcat go through
+ * {@link LogRedactor}, which masks the player's saved profile data and account identifiers.
  */
 public final class LogBundle {
     private static final String TAG = "FusionCore";
@@ -122,12 +125,13 @@ public final class LogBundle {
         int entries = 0;
         try (ZipOutputStream out = new ZipOutputStream(new FileOutputStream(zip))) {
             if (bepInExLog.isFile()) {
-                addTail(out, "BepInEx/LogOutput.log", bepInExLog, LOG_TAIL_BYTES);
+                addGameLog(out, "BepInEx/LogOutput.log", bepInExLog, LOG_TAIL_BYTES);
                 entries++;
             }
             for (File note : crashNotes(filesRoot)) {
-                addWhole(out, "crash/" + note.getName(), note);
-                entries++;
+                if (addMaskedText(out, "crash/" + note.getName(), note)) {
+                    entries++;
+                }
             }
             StringBuilder blackboxInfo = new StringBuilder();
             entries += addBlackboxes(out, filesRoot, blackboxInfo);
@@ -137,7 +141,8 @@ public final class LogBundle {
             }
             byte[] logcat = readLogcat();
             if (logcat.length > 0) {
-                addBytes(out, "logcat.txt", logcat);
+                addBytes(out, "logcat.txt", LogRedactor.text(new String(logcat, StandardCharsets.UTF_8))
+                        .getBytes(StandardCharsets.UTF_8));
                 entries++;
             }
             addBytes(out, "bundle-info.txt",
@@ -244,7 +249,7 @@ public final class LogBundle {
         java.util.Set<Long> perfMapsAdded = new java.util.HashSet<>();
         int entries = 0;
         for (BlackboxFile box : boxes) {
-            if (!addIfPresent(out, "crash/" + box.file.getName(), box.file)) {
+            if (!addBlackbox(out, "crash/" + box.file.getName(), box.file)) {
                 info.append("blackbox=").append(box.pid).append(" skipped (file is gone)\n");
                 continue;
             }
@@ -323,20 +328,44 @@ public final class LogBundle {
         sb.append("device=").append(android.os.Build.MANUFACTURER).append(' ').append(android.os.Build.MODEL)
                 .append(" android ").append(android.os.Build.VERSION.RELEASE).append('\n');
         sb.append("time=").append(new SimpleDateFormat("yyyy-MM-dd HH:mm:ss Z", Locale.US).format(new Date())).append('\n');
+        sb.append("masked=saved profile data, account identifiers, tokens, e-mail addresses\n");
         return sb.toString();
     }
 
-    private static void addWhole(ZipOutputStream out, String name, File file) throws IOException {
-        out.putNextEntry(new ZipEntry(name));
-        try (InputStream in = new BufferedInputStream(new FileInputStream(file))) {
-            copy(in, out);
+    /** Reads a file that a starting game process may delete at any moment; null when it is gone. */
+    private static byte[] readIfPresent(File file) {
+        try (InputStream in = new BufferedInputStream(new FileInputStream(file));
+             java.io.ByteArrayOutputStream buf = new java.io.ByteArrayOutputStream()) {
+            copy(in, buf);
+            return buf.toByteArray();
+        } catch (IOException e) {
+            return null;
         }
-        out.closeEntry();
+    }
+
+    /** Adds a small text file with its identifiers masked. Returns false when it cannot be read. */
+    private static boolean addMaskedText(ZipOutputStream out, String name, File file) throws IOException {
+        byte[] data = readIfPresent(file);
+        if (data == null) {
+            return false;
+        }
+        addBytes(out, name, LogRedactor.text(new String(data, StandardCharsets.UTF_8)).getBytes(StandardCharsets.UTF_8));
+        return true;
+    }
+
+    /** Adds a blackbox file with the log lines of its ring masked. Returns false when it cannot be read. */
+    private static boolean addBlackbox(ZipOutputStream out, String name, File file) throws IOException {
+        byte[] data = readIfPresent(file);
+        if (data == null) {
+            return false;
+        }
+        addBytes(out, name, LogRedactor.blackbox(data));
+        return true;
     }
 
     /**
-     * As addWhole, for a file that a starting game process may delete at any moment. Returns
-     * false, leaving the zip untouched, when the file cannot be opened.
+     * Adds a file as it is; for one that a starting game process may delete at any moment.
+     * Returns false, leaving the zip untouched, when the file cannot be opened.
      */
     private static boolean addIfPresent(ZipOutputStream out, String name, File file) throws IOException {
         InputStream in;
@@ -353,25 +382,36 @@ public final class LogBundle {
         return true;
     }
 
-    /** Writes the last {@code maxBytes} of the file, starting at the first full line. */
-    private static void addTail(ZipOutputStream out, String name, File file, long maxBytes) throws IOException {
+    /**
+     * Writes the last {@code maxBytes} of the game log, starting at the first full line, with
+     * the player's data masked.
+     */
+    private static void addGameLog(ZipOutputStream out, String name, File file, long maxBytes) throws IOException {
         out.putNextEntry(new ZipEntry(name));
-        long length = file.length();
-        long skip = Math.max(0L, length - maxBytes);
+        long skip = Math.max(0L, file.length() - maxBytes);
+        LogRedactor redactor = new LogRedactor();
         try (FileInputStream raw = new FileInputStream(file)) {
-            if (skip > 0) {
-                //noinspection ResultOfMethodCallIgnored
-                raw.skip(skip);
-                BufferedReader reader = new BufferedReader(new InputStreamReader(raw, StandardCharsets.UTF_8));
-                reader.readLine();
-                out.write(("[truncated: first " + skip + " bytes omitted]\n").getBytes(StandardCharsets.UTF_8));
-                String line;
-                while ((line = reader.readLine()) != null) {
-                    out.write(line.getBytes(StandardCharsets.UTF_8));
-                    out.write('\n');
+            long skipped = 0;
+            while (skipped < skip) {
+                long n = raw.skip(skip - skipped);
+                if (n <= 0) {
+                    break;
                 }
-            } else {
-                copy(new BufferedInputStream(raw), out);
+                skipped += n;
+            }
+            BufferedReader reader = new BufferedReader(new InputStreamReader(raw, StandardCharsets.UTF_8));
+            if (skipped > 0) {
+                reader.readLine();
+                out.write(("[truncated: first " + skipped + " bytes omitted]\n").getBytes(StandardCharsets.UTF_8));
+            }
+            String line;
+            while ((line = reader.readLine()) != null) {
+                String masked = redactor.line(line);
+                if (masked == null) {
+                    continue;
+                }
+                out.write(masked.getBytes(StandardCharsets.UTF_8));
+                out.write('\n');
             }
         }
         out.closeEntry();
