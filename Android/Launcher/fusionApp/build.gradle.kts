@@ -172,9 +172,10 @@ android {
         }
     }
 
-    // The mod DLL is bundled from the C# build output (TOH-Shell の Android 用ビルドが
-    // writes build-android/apk-assets/plugins/). The directory may be absent when only the
-    // launcher is being built; the APK then ships without a bundled plugin.
+    // The mod DLLs are bundled from build-android/apk-assets/ at the repository root, which
+    // tools/pack-mods.py fills (plugins/ for catalog mods, libs/ for shared libraries). The
+    // directory may be absent when only the launcher is being built; the APK then ships
+    // without a bundled mod.
     sourceSets {
         getByName("main") {
             // A plain File (not a Provider): preBuild depends on dexBridge, which fills it.

@@ -28,6 +28,8 @@ import java.util.Properties;
 public final class PluginInstaller {
     private static final String TAG = "PluginInstaller";
     private static final String ASSET_DIR = "plugins";
+    /** Libraries that mods depend on (Reactor, MiraAPI...), bundled next to the mods. */
+    private static final String LIBS_ASSET_DIR = "libs";
     private static final String PROPERTIES_SUFFIX = ".properties";
     private static final String MARKER_SUFFIX = ".installed.properties";
     private static final String KEY_SHA256 = "sha256";
@@ -64,7 +66,37 @@ public final class PluginInstaller {
             if (!entry.endsWith(".dll")) {
                 continue;
             }
-            allOk &= installOne(assets, bepInExDir, entry);
+            allOk &= installOne(assets, bepInExDir, ASSET_DIR, entry);
+        }
+        return allOk;
+    }
+
+    /**
+     * Supernova: installs the libraries bundled in {@code assets/libs/} into BepInEx/plugins.
+     * They belong to no catalog entry, so the mod store leaves them alone and every mod finds
+     * them loaded. Same identity check as for a bundled plugin.
+     *
+     * @return true when every bundled library is present and matches its marker afterwards
+     */
+    public static boolean installBundledLibraries(Context context, File bepInExDir) {
+        AssetManager assets = context.getAssets();
+        String[] entries;
+        try {
+            entries = assets.list(LIBS_ASSET_DIR);
+        } catch (IOException e) {
+            Log.w(TAG, "Failed to list bundled libraries", e);
+            return false;
+        }
+        if (entries == null || entries.length == 0) {
+            Log.i(TAG, "No bundled libraries in this build");
+            return true;
+        }
+        boolean allOk = true;
+        for (String entry : entries) {
+            if (!entry.endsWith(".dll")) {
+                continue;
+            }
+            allOk &= installOne(assets, bepInExDir, LIBS_ASSET_DIR, entry);
         }
         return allOk;
     }
@@ -93,8 +125,8 @@ public final class PluginInstaller {
         return null;
     }
 
-    private static boolean installOne(AssetManager assets, File bepInExDir, String dllName) {
-        Properties bundled = readAssetProperties(assets, ASSET_DIR + "/" + dllName + PROPERTIES_SUFFIX);
+    private static boolean installOne(AssetManager assets, File bepInExDir, String assetDir, String dllName) {
+        Properties bundled = readAssetProperties(assets, assetDir + "/" + dllName + PROPERTIES_SUFFIX);
         if (bundled == null) {
             Log.w(TAG, "Bundled " + dllName + " has no identity file; skipping");
             return false;
@@ -124,7 +156,7 @@ public final class PluginInstaller {
 
         File temp = new File(pluginsDir, dllName + ".tmp");
         long copied;
-        try (InputStream in = new BufferedInputStream(assets.open(ASSET_DIR + "/" + dllName));
+        try (InputStream in = new BufferedInputStream(assets.open(assetDir + "/" + dllName));
              FileOutputStream out = new FileOutputStream(temp)) {
             copied = copy(in, out);
             // The marker written below promises that the file on disk is complete, so the
