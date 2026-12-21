@@ -163,6 +163,10 @@ copies them into BepInEx/plugins.
   Unmodified NuGet build `AllOfUs.MiraAPI` 0.6.1.
 - **Projet Mogus** (Dederlys) — GPL-3.0 (`LICENSE`).
   https://github.com/Dederlys/ProjectMogus
+- **SupernovaAuth** (`plugins/SupernovaAuth`) — GPL-3.0 (`LICENSE`).
+  Signing in to Epic with a Google ID token is ported from TOH-Shell's `Modules/AndroidGoogleLogin.cs`
+  (sijimi2222, GPL-3.0, https://github.com/sijimi2222/TownOfHost-Shell), itself ported from More Roles Plus'
+  `src/Platform/ItchLogin.cs` (haru03741-glitch, GPL-3.0, https://github.com/haru03741-glitch/More-Roles-Plus).
 
 ## Downloaded at first launch, not part of the APK
 

@@ -8,5 +8,9 @@ local.properties
 *.keystore
 *.apk
 
+# .NET build output of plugins/
+bin/
+obj/
+
 # Internal notes, kept out of the repository
 docs/interne/

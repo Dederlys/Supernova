@@ -1,6 +1,7 @@
 package dev.allofus.fusioncore;
 
 import android.content.Intent;
+import android.net.Uri;
 import android.os.Bundle;
 import android.widget.Toast;
 
@@ -13,7 +14,7 @@ public class GoogleAuthReturnActivity extends AppCompatActivity {
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
-        boolean ok = GoogleAuth.handleReturn(this, SelectorActivity.TARGET_PACKAGE, getIntent().getData());
+        boolean ok = GoogleAuth.handleReturn(this, SelectorActivity.TARGET_PACKAGE, returnedAddress());
         Toast.makeText(this, ok ? R.string.google_sign_in_done : R.string.google_sign_in_failed, Toast.LENGTH_LONG).show();
         if (BootstrapActivity.isGameLoaded()) {
             // Signed in again during play: the game picks the token up from the live copy. Bring the
@@ -32,5 +33,10 @@ public class GoogleAuthReturnActivity extends AppCompatActivity {
         back.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_SINGLE_TOP);
         startActivity(back);
         finish();
+    }
+
+    /** The address of the account page that carries the sign-in. */
+    protected Uri returnedAddress() {
+        return getIntent().getData();
     }
 }

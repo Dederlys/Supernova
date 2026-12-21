@@ -29,7 +29,9 @@ import org.json.JSONObject;
  * Google: it finishes on {@code https://accounts.innersloth.com/?store=google&token=<ID token>},
  * where the token is a Google ID token the game accepts as {@code GoogleIdToken}. The page opens
  * in a Custom Tab; its toolbar button hands the current address back to the launcher, which keeps
- * the token (encrypted) and passes it to the game through {@link #TOKEN_ENV}.
+ * the token (encrypted) and passes it to the game through {@link #TOKEN_ENV}. Supernova: the page
+ * can also be handed over with the browser's Share menu (GoogleAuthShareActivity), and the token
+ * is consumed in the game by the bundled SupernovaAuth plugin.
  *
  * <p>Google ID tokens last one hour, so a stored token is only handed over while it still has
  * {@link #MIN_SECONDS_LEFT} seconds left; after that the player signs in again with one tap.
@@ -43,20 +45,20 @@ public final class GoogleAuth {
     private static final String REDIRECT_URI = "https://accounts.innersloth.com/google";
     private static final String RETURN_HOST = "accounts.innersloth.com";
 
-    /** Environment variable name the game reads (keep in sync with the mod). */
-    public static final String TOKEN_ENV = "TOH_SHELL_GOOGLE_ID_TOKEN";
-    public static final String ENCRYPTED_FILE_NAME = "TOHShell.GoogleIdToken.enc";
+    /** Environment variable name the game reads (keep in sync with plugins/SupernovaAuth). */
+    public static final String TOKEN_ENV = "SUPERNOVA_GOOGLE_ID_TOKEN";
+    public static final String ENCRYPTED_FILE_NAME = "Supernova.GoogleIdToken.enc";
     /**
      * Plain copy the running game reads when the player signs in again during play: the game
      * cannot reach the Keystore and its environment is fixed at start. It sits in this app's
      * private data and holds only a token that expires within the hour.
      */
-    public static final String LIVE_FILE_NAME = "TOHShell.GoogleIdToken.live";
+    public static final String LIVE_FILE_NAME = "Supernova.GoogleIdToken.live";
     /**
      * The game writes this file into the same directory to ask for a fresh sign-in during play
      * (it cannot call into this app's classes or open links by itself).
      */
-    public static final String REQUEST_FILE_NAME = "TOHShell.GoogleSignIn.request";
+    public static final String REQUEST_FILE_NAME = "Supernova.GoogleSignIn.request";
     private static FileObserver requestObserver;
     /** A token closer than this to its expiry is not handed to the game. */
     public static final long MIN_SECONDS_LEFT = 600;

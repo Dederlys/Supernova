@@ -3,7 +3,7 @@
   Builds the Supernova debug APK with the mod, Reactor and MiraAPI inside.
 
 .DESCRIPTION
-  1. Builds the mod (Release) into build\mod.
+  1. Builds the mod (Release) into build\mod, and the SupernovaAuth plugin into build\auth.
   2. Stages the mod and its libraries into build-android\apk-assets (tools\pack-mods.py).
   3. Runs the Gradle build of the launcher.
   4. Copies the APK to livrable\Supernova-<version>-debug.apk.
@@ -38,6 +38,14 @@ $modVersion = ($project.Project.PropertyGroup | ForEach-Object { $_.Version } | 
 if (-not $assemblyName) { $assemblyName = [IO.Path]::GetFileNameWithoutExtension($ModProject) }
 if (-not $modVersion) { throw "No <Version> in $ModProject." }
 
+# --- 1b. the sign-in plugin (hands the launcher's Google sign-in to the game) ---
+$authProject = Join-Path $root "plugins\SupernovaAuth\SupernovaAuth.csproj"
+$authOut = Join-Path $root "build\auth"
+dotnet build $authProject -c Release -o $authOut -nologo -v q
+if ($LASTEXITCODE -ne 0) { throw "The SupernovaAuth build failed." }
+[xml]$authXml = Get-Content $authProject
+$authVersion = ($authXml.Project.PropertyGroup | ForEach-Object { $_.Version } | Where-Object { $_ } | Select-Object -First 1)
+
 # --- 2. staging ---
 $nuget = Join-Path $env:USERPROFILE ".nuget\packages"
 $reactor = Join-Path $nuget "reactor\$ReactorVersion\lib\net6.0\Reactor.dll"
@@ -53,7 +61,8 @@ $mira = Join-Path $nuget "allofus.miraapi\$MiraApiVersion\lib\net6.0\MiraAPI.dll
 python (Join-Path $PSScriptRoot "pack-mods.py") --clean `
     --mod "$(Join-Path $modOut "$assemblyName.dll")=$modVersion" `
     --lib "$reactor=$reactorLabel" `
-    --lib "$mira=$MiraApiVersion"
+    --lib "$mira=$MiraApiVersion" `
+    --lib "$(Join-Path $authOut 'SupernovaAuth.dll')=$authVersion"
 if ($LASTEXITCODE -ne 0) { throw "Staging the DLLs failed." }
 
 # --- 3. the launcher ---

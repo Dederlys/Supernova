@@ -64,9 +64,10 @@
     <string name="screen_record_notice">Enregistrement de l\'écran (lanceur)</string>
     <string name="home_row_google">Google</string>
     <string name="google_sign_in_done">Connecté avec Google.</string>
-    <string name="google_sign_in_failed">La connexion Google n\'a pas abouti. Touchez le bouton de retour une fois la page du compte Among Us ouverte.</string>
+    <string name="google_sign_in_failed">La connexion Google n\'a pas abouti. Une fois la page du compte Among Us ouverte, touchez le bouton de retour en haut, ou passez par le menu Partager du navigateur et choisissez Supernova.</string>
     <string name="google_return_button">Retour au lanceur</string>
-    <string name="google_sign_in_hint">Après avoir choisi votre compte, touchez le bouton de retour en haut de la page.</string>
+    <string name="google_sign_in_hint">Après avoir choisi votre compte, touchez le bouton de retour en haut de la page, ou Partager puis Supernova.</string>
+    <string name="google_share_label">Supernova : connexion Google</string>
     <string name="selector_google_expires">connecté (encore %1$d min)</string>
     <string name="selector_google_expired">expirée, reconnectez-vous</string>
     <string name="home_launch_sign_in_google">Connectez-vous avec Google pour jouer sur les serveurs officiels. Vous pouvez aussi lancer sans vous connecter.</string>
@@ -95,7 +96,7 @@
     <string name="section_status">État</string>
     <string name="section_guide">Pour commencer</string>
     <string name="guide_steps_title">Étapes</string>
-    <string name="guide_steps">1. Installez Among Us depuis Google Play. Cette application ne contient pas le jeu.\n2. Touchez Jouer dans l\'onglet Accueil pour lancer Among Us avec le mod. Le premier lancement prend plusieurs minutes : le lanceur prépare les fichiers du jeu une seule fois.\n3. Cette version de test ne transmet pas encore au jeu la connexion Google ou itch.io.</string>
+    <string name="guide_steps">1. Installez Among Us depuis Google Play. Cette application ne contient pas le jeu.\n2. Pour jouer avec votre compte, connectez-vous avec Google dans l\'onglet Accueil. La connexion dure une heure : reconnectez-vous avant de lancer si elle a expiré.\n3. Touchez Jouer pour lancer Among Us avec le mod. Le premier lancement prend plusieurs minutes et demande une connexion Internet : le lanceur télécharge le moteur Unity et prépare les fichiers du jeu une seule fois.</string>
     <string name="guide_host_title">Jouer ensemble</string>
     <string name="guide_host">Tous les joueurs du salon doivent avoir le même mod, dans la même version : sur téléphone avec cette application, sur PC avec BepInEx.\nLe mod est encore en test sur Android. En cas de problème, partagez les journaux depuis l\'onglet Journaux.</string>
     <string name="guide_credits_title">À propos de cette application</string>

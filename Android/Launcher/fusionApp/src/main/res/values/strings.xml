@@ -64,9 +64,10 @@
     <string name="screen_record_notice">Recording the screen (Launcher)</string>
     <string name="home_row_google">Google</string>
     <string name="google_sign_in_done">Signed in with Google.</string>
-    <string name="google_sign_in_failed">Google sign-in did not complete. Tap the return button once the Among Us account page has opened.</string>
+    <string name="google_sign_in_failed">Google sign-in did not complete. Once the Among Us account page has opened, tap the return button at the top, or use the browser\'s Share menu and choose Supernova.</string>
     <string name="google_return_button">Back to the launcher</string>
-    <string name="google_sign_in_hint">After choosing your account, tap the return button at the top of the page.</string>
+    <string name="google_sign_in_hint">After choosing your account, tap the return button at the top of the page, or use Share and choose Supernova.</string>
+    <string name="google_share_label">Supernova: Google sign-in</string>
     <string name="selector_google_expires">signed in (%1$d min left)</string>
     <string name="selector_google_expired">expired, sign in again</string>
     <string name="home_launch_sign_in_google">Sign in with Google to play on the official servers. You can also start without signing in.</string>
@@ -95,7 +96,7 @@
     <string name="section_status">Status</string>
     <string name="section_guide">Getting started</string>
     <string name="guide_steps_title">Steps</string>
-    <string name="guide_steps">1. Install Among Us from Google Play. This app does not include the game.\n2. Tap Play on the Home tab to start Among Us with the mod loaded. The first start takes several minutes: the launcher prepares the game files once.\n3. This test build does not pass the Google or itch.io sign-in on to the game yet.</string>
+    <string name="guide_steps">1. Install Among Us from Google Play. This app does not include the game.\n2. To play with your account, sign in with Google on the Home tab. The sign-in lasts one hour: sign in again before starting if it has expired.\n3. Tap Play to start Among Us with the mod loaded. The first start takes several minutes and needs an internet connection: the launcher downloads the Unity engine and prepares the game files once.</string>
     <string name="guide_host_title">Playing together</string>
     <string name="guide_host">Every player in the room needs the same mod, in the same version: on a phone with this app, on a PC with BepInEx.\nThe mod is still in testing on Android. If something goes wrong, share the logs from the Logs tab.</string>
     <string name="guide_credits_title">About this app</string>

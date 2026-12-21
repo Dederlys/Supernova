@@ -74,6 +74,20 @@
         android:theme="@android:style/Theme.Translucent.NoTitleBar"
         android:noHistory="true"
         android:exported="false" />
+    <!-- Supernova: the account page handed over with the browser's Share menu -->
+    <activity
+        android:name="dev.allofus.fusioncore.GoogleAuthShareActivity"
+        android:theme="@android:style/Theme.Translucent.NoTitleBar"
+        android:label="@string/google_share_label"
+        android:noHistory="true"
+        android:excludeFromRecents="true"
+        android:exported="true">
+      <intent-filter>
+        <action android:name="android.intent.action.SEND" />
+        <category android:name="android.intent.category.DEFAULT" />
+        <data android:mimeType="text/plain" />
+      </intent-filter>
+    </activity>
     <!-- Opened when the game asks for a fresh Google sign-in during play -->
     <activity
         android:name="dev.allofus.fusioncore.GoogleSignInStartActivity"
