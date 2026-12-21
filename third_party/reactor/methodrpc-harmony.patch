@@ -1,0 +1,116 @@
+diff --git a/Reactor/Networking/Rpc/MethodRpc.cs b/Reactor/Networking/Rpc/MethodRpc.cs
+index 4901635..c6a9953 100644
+--- a/Reactor/Networking/Rpc/MethodRpc.cs
++++ b/Reactor/Networking/Rpc/MethodRpc.cs
+@@ -1,5 +1,6 @@
+ using System;
+ using System.Collections;
++using System.Collections.Generic;
+ using System.Linq;
+ using System.Reflection;
+ using System.Reflection.Emit;
+@@ -24,6 +25,19 @@ public class MethodRpc : UnsafeCustomRpc
+ 
+     private readonly HandleDelegate _handle;
+ 
++    // Supernova: the reorganized MonoMod (used by BepInEx on Android) has no Detour class,
++    // so there the method rpcs are hooked with Harmony instead.
++    private static readonly bool _legacyDetourAvailable =
++        typeof(MonoMod.RuntimeDetour.Hook).Assembly.GetType("MonoMod.RuntimeDetour.Detour", false) != null;
++
++    private static readonly Dictionary<MethodBase, MethodRpc> _harmonyHooked = new();
++
++    private static readonly Harmony _harmony = new("gg.reactor.methodrpc");
++
++    // The method whose next call comes from the rpc handler and has to run its body.
++    [ThreadStatic]
++    private static MethodBase? _passThrough;
++
+     /// <summary>
+     /// Initializes a new instance of the <see cref="MethodRpc"/> class.
+     /// </summary>
+@@ -158,6 +172,84 @@ public class MethodRpc : UnsafeCustomRpc
+     /// Hooks the <paramref name="method"/> rpc with a dynamic method that sends it.
+     /// </summary>
+     private HandleDelegate Hook(MethodInfo method, ParameterInfo[] parameters, bool isStatic)
++    {
++        return _legacyDetourAvailable
++            ? HookWithDetour(method, parameters, isStatic)
++            : HookWithHarmony(method, isStatic);
++    }
++
++    /// <summary>
++    /// Sends the method rpc in place of the method body, unless the call comes from the rpc handler.
++    /// </summary>
++    private static bool SenderPrefix(MethodBase __originalMethod, object? __instance, object[] __args)
++    {
++        if (_passThrough != null && _passThrough.Equals(__originalMethod))
++        {
++            _passThrough = null;
++            return true;
++        }
++
++        MethodRpc? rpc;
++        lock (_harmonyHooked)
++        {
++            _harmonyHooked.TryGetValue(__originalMethod, out rpc);
++        }
++
++        if (rpc == null)
++        {
++            return true;
++        }
++
++        if (__originalMethod.IsStatic)
++        {
++            rpc.Send((InnerNetObject) __args[0], __args.Skip(1).ToArray());
++        }
++        else
++        {
++            rpc.Send((InnerNetObject) __instance!, (object[]) __args.Clone());
++        }
++
++        return false;
++    }
++
++    /// <summary>
++    /// Hooks the <paramref name="method"/> rpc with a Harmony prefix that sends it.
++    /// </summary>
++    private HandleDelegate HookWithHarmony(MethodInfo method, bool isStatic)
++    {
++        lock (_harmonyHooked)
++        {
++            _harmonyHooked[method] = this;
++        }
++
++        _harmony.Patch(method, prefix: new HarmonyMethod(AccessTools.Method(typeof(MethodRpc), nameof(SenderPrefix))));
++
++        return (innerNetObject, args) =>
++        {
++            var target = isStatic ? null : innerNetObject;
++            var fullArgs = isStatic ? args.Prepend(innerNetObject).ToArray() : args;
++
++            _passThrough = method;
++            try
++            {
++                return method.Invoke(target, fullArgs)!;
++            }
++            catch (TargetInvocationException e) when (e.InnerException != null)
++            {
++                System.Runtime.ExceptionServices.ExceptionDispatchInfo.Capture(e.InnerException).Throw();
++                throw;
++            }
++            finally
++            {
++                _passThrough = null;
++            }
++        };
++    }
++
++    /// <summary>
++    /// Hooks the <paramref name="method"/> rpc with a legacy MonoMod detour (PC).
++    /// </summary>
++    private HandleDelegate HookWithDetour(MethodInfo method, ParameterInfo[] parameters, bool isStatic)
+     {
+         var detour = new Detour(method, GenerateSender());
+ 

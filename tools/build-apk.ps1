@@ -14,6 +14,9 @@
 param(
     [Parameter(Mandatory = $true)][string]$ModProject,
     [string]$ReactorVersion = "2.5.1-ci.435",
+    # Reactor rebuilt with third_party\reactor\methodrpc-harmony.patch (see its README).
+    # When the file is missing, the unpatched NuGet build is bundled instead.
+    [string]$PatchedReactor = "",
     [string]$MiraApiVersion = "0.6.1",
     [string]$JavaHome = "F:\Android\jdk-17.0.21.1+2",
     [string]$AndroidSdk = "F:\Android\sdk",
@@ -38,10 +41,18 @@ if (-not $modVersion) { throw "No <Version> in $ModProject." }
 # --- 2. staging ---
 $nuget = Join-Path $env:USERPROFILE ".nuget\packages"
 $reactor = Join-Path $nuget "reactor\$ReactorVersion\lib\net6.0\Reactor.dll"
+$reactorLabel = $ReactorVersion
+if (-not $PatchedReactor) { $PatchedReactor = Join-Path $root "build\reactor\Reactor.dll" }
+if (Test-Path $PatchedReactor) {
+    $reactor = $PatchedReactor
+    $reactorLabel = "$ReactorVersion-supernova.1"
+} else {
+    Write-Warning "Patched Reactor not found: bundling the NuGet build, whose [MethodRpc] does not work on Android."
+}
 $mira = Join-Path $nuget "allofus.miraapi\$MiraApiVersion\lib\net6.0\MiraAPI.dll"
 python (Join-Path $PSScriptRoot "pack-mods.py") --clean `
     --mod "$(Join-Path $modOut "$assemblyName.dll")=$modVersion" `
-    --lib "$reactor=$ReactorVersion" `
+    --lib "$reactor=$reactorLabel" `
     --lib "$mira=$MiraApiVersion"
 if ($LASTEXITCODE -ne 0) { throw "Staging the DLLs failed." }
 
