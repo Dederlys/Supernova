@@ -46,8 +46,8 @@ Requirements: JDK 17, Android SDK with platform 37 and NDK `28.2.13676358`, CMak
 The mod DLL is bundled from `build-android/apk-assets/` at the repository root, which
 the TOH-Shell Android build fills. Without it the APK ships without a bundled plugin.
 
-Release builds are signed only when `TOHSHELL_KEYSTORE_PATH`, `TOHSHELL_KEYSTORE_PASSWORD`, `TOHSHELL_KEY_ALIAS` and
-`TOHSHELL_KEY_PASSWORD` are set in the environment; otherwise the release APK is left unsigned.
+Release builds are signed only when `SUPERNOVA_KEYSTORE_PATH`, `SUPERNOVA_KEYSTORE_PASSWORD`, `SUPERNOVA_KEY_ALIAS` and
+`SUPERNOVA_KEY_PASSWORD` are set in the environment; otherwise the release APK is left unsigned.
 
 ## Credits
 

@@ -44,7 +44,7 @@ import dev.allofus.fusioncore.bridge.UnityActivityHost;
  */
 public final class ScreenRecorder {
     private static final String TAG = "FusionCore";
-    private static final String CHANNEL = "tohshell_screen_record";
+    private static final String CHANNEL = "supernova_screen_record";
     private static final int NOTIFICATION_ID = 41;
 
     /** 0 = idle, 1 = waiting for consent, 2 = capturing, -1 = refused, -2 = failed, -3 = stopped by the system. */
@@ -111,7 +111,7 @@ public final class ScreenRecorder {
     }
 
     /**
-     * Moves a finished recording into the shared Movies/TOHShell folder so the gallery and
+     * Moves a finished recording into the shared Movies/Supernova folder so the gallery and
      * file apps can see it (Android 10 and later; earlier versions keep the file where it is).
      * Returns true when the file was moved.
      */
@@ -124,7 +124,7 @@ public final class ScreenRecorder {
         ContentValues v = new ContentValues();
         v.put(MediaStore.MediaColumns.DISPLAY_NAME, src.getName());
         v.put(MediaStore.MediaColumns.MIME_TYPE, "video/mp4");
-        v.put(MediaStore.MediaColumns.RELATIVE_PATH, "Movies/TOHShell");
+        v.put(MediaStore.MediaColumns.RELATIVE_PATH, "Movies/Supernova");
         v.put(MediaStore.MediaColumns.IS_PENDING, 1);
         Uri uri = null;
         try {
@@ -182,7 +182,7 @@ public final class ScreenRecorder {
                 }
             }, MAIN);
             projection = p;
-            display = p.createVirtualDisplay("TOHShell", width, height, density,
+            display = p.createVirtualDisplay("Supernova", width, height, density,
                     DisplayManager.VIRTUAL_DISPLAY_FLAG_AUTO_MIRROR, surface, null, MAIN);
             state = 2;
         } catch (RuntimeException e) {

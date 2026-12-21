@@ -103,9 +103,9 @@ android {
     defaultConfig {
         minSdk = 27
         targetSdk = 36
-        applicationId = "dev.tohshell.launcher"
-        versionCode = 3
-        versionName = "0.2.1"
+        applicationId = "io.github.dederlys.supernova"
+        versionCode = 1
+        versionName = "0.1.0"
         ndk {
             abiFilters.add("arm64-v8a")
             // abiFilters.add("armeabi-v7a")
@@ -118,6 +118,10 @@ android {
         val catalogKey = (project.findProperty("launcherCatalogKey") as String?) ?: ""
         buildConfigField("String", "CATALOG_URL", "\"$catalogUrl\"")
         buildConfigField("String", "CATALOG_PUBLIC_KEY", "\"$catalogKey\"")
+        // GitHub repository ("owner/name") whose releases carry newer launcher APKs. Empty: the
+        // launcher never looks for an update of itself. Set with -PlauncherUpdateRepo=owner/name
+        val updateRepo = (project.findProperty("launcherUpdateRepo") as String?) ?: ""
+        buildConfigField("String", "UPDATE_REPO", "\"$updateRepo\"")
     }
 
     externalNativeBuild {
@@ -128,27 +132,27 @@ android {
     }
 
     // Release signing is optional: without a keystore the release build is simply left unsigned.
-    val releaseKeystore = file(System.getenv("TOHSHELL_KEYSTORE_PATH") ?: "keystore.jks").takeIf { it.exists() }
+    val releaseKeystore = file(System.getenv("SUPERNOVA_KEYSTORE_PATH") ?: "keystore.jks").takeIf { it.exists() }
     signingConfigs {
         if (releaseKeystore != null) {
             create("release") {
                 storeFile = releaseKeystore
-                storePassword = System.getenv("TOHSHELL_KEYSTORE_PASSWORD")
-                keyAlias = System.getenv("TOHSHELL_KEY_ALIAS")
-                keyPassword = System.getenv("TOHSHELL_KEY_PASSWORD")
+                storePassword = System.getenv("SUPERNOVA_KEYSTORE_PASSWORD")
+                keyAlias = System.getenv("SUPERNOVA_KEY_ALIAS")
+                keyPassword = System.getenv("SUPERNOVA_KEY_PASSWORD")
             }
         }
     }
 
     buildTypes {
-        // itch.io sign-in through this launcher's OAuth application (redirect tohshell://itch-auth).
+        // itch.io sign-in through this launcher's OAuth application (redirect supernova://itch-auth).
         debug {
             buildConfigField("String", "ITCH_CLIENT_ID", "\"\"")
-            buildConfigField("String", "ITCH_REDIRECT_SCHEME", "\"tohshell\"")
+            buildConfigField("String", "ITCH_REDIRECT_SCHEME", "\"supernova\"")
         }
         release {
             buildConfigField("String", "ITCH_CLIENT_ID", "\"\"")
-            buildConfigField("String", "ITCH_REDIRECT_SCHEME", "\"tohshell\"")
+            buildConfigField("String", "ITCH_REDIRECT_SCHEME", "\"supernova\"")
             if (releaseKeystore != null) {
                 signingConfig = signingConfigs.getByName("release")
             }

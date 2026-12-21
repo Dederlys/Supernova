@@ -177,11 +177,16 @@ public class SelectorActivity extends AppCompatActivity {
     }
 
     private static final int REQUEST_MICROPHONE = 7;
-    private static final String PREFS = "tohshell_launcher";
+    private static final boolean MICROPHONE_NEEDED = false;
+    private static final String PREFS = "supernova_launcher";
     private static final String PREF_MIC_ASKED = "mic_asked";
 
     /** Requests RECORD_AUDIO the first time only; true while the system dialog is up. */
     private boolean askMicrophoneOnce() {
+        // Supernova: the manifest no longer declares RECORD_AUDIO (no bundled mod has voice chat).
+        if (!MICROPHONE_NEEDED) {
+            return false;
+        }
         if (checkSelfPermission(android.Manifest.permission.RECORD_AUDIO) == android.content.pm.PackageManager.PERMISSION_GRANTED) {
             return false;
         }

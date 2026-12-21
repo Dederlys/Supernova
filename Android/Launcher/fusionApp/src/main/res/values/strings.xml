@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">TOH-Shell</string>
+    <string name="app_name">Supernova</string>
     <string name="home_subtitle">Among Us mod launcher</string>
     <string name="update_available_title">A new version is available</string>
     <string name="update_available_text">v%1$s (this app: v%2$s). Download the APK and install it over this one.</string>
@@ -92,18 +92,18 @@
     <string name="section_status">Status</string>
     <string name="section_guide">Getting started</string>
     <string name="guide_steps_title">Steps</string>
-    <string name="guide_steps">1. Install Among Us from Google Play. This app does not include the game.\n2. On first start, allow \"All files access\". It is used to store the mod files.\n3. To play on the official servers, sign in with Google from Login on the Home tab.\n4. Tap Play on the Home tab to start Among Us with TOH-Shell loaded.</string>
-    <string name="guide_host_title">Hosting a room</string>
-    <string name="guide_host">TOH-Shell is a host-only mod: only the host needs it, other players can join without it.\nHosting from a phone is currently limited to approved accounts. Without approval the create-room button is not shown; joining other rooms works as usual.</string>
+    <string name="guide_steps">1. Install Among Us from Google Play. This app does not include the game.\n2. Tap Play on the Home tab to start Among Us with the mod loaded. The first start takes several minutes: the launcher prepares the game files once.\n3. This test build does not pass the Google or itch.io sign-in on to the game yet.</string>
+    <string name="guide_host_title">Playing together</string>
+    <string name="guide_host">Every player in the room needs the same mod, in the same version: on a phone with this app, on a PC with BepInEx.\nThe mod is still in testing on Android. If something goes wrong, share the logs from the Logs tab.</string>
     <string name="guide_credits_title">About this app</string>
-    <string name="guide_credits">This launcher is based on FusionCore (All-Of-Us-Mods) with launcher changes from End K not and More Roles Plus, used under the GNU GPL v3.0.\nThis app is not affiliated with Innersloth LLC and is not endorsed or sponsored by Innersloth.</string>
+    <string name="guide_credits">Supernova is based on FusionCore (All-Of-Us-Mods), with launcher changes from End K not, More Roles Plus and the TOH-Shell launcher, used under the GNU GPL v3.0.\nThis app is not affiliated with Innersloth LLC and is not endorsed or sponsored by Innersloth.</string>
     <string name="section_settings">Settings</string>
     <string name="settings_page_desc">Settings used when starting the game. You normally do not need to change them.</string>
     <string name="settings_page_open">Open launch settings</string>
     <string name="section_logs">Logs</string>
     <string name="logs_page_title">If something goes wrong</string>
     <string name="logs_page_desc">If the game does not start or closes unexpectedly, you can share the collected logs. A share sheet opens, so check who you send them to.</string>
-    <string name="tile_mod">TOH-Shell version</string>
+    <string name="tile_mod">Mod version</string>
     <string name="tile_game">Among Us version</string>
     <string name="account_google">Google account</string>
 </resources>

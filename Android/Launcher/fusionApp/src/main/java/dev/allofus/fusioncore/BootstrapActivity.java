@@ -63,7 +63,8 @@ public class BootstrapActivity extends AppCompatActivity {
     }
 
     /** Where the player gets a newer launcher when this build no longer matches the game. */
-    private static final String RELEASES_URL = "https://github.com/sijimi2222/TownOfHost-Shell/releases/latest";
+    private static final String RELEASES_URL = BuildConfig.UPDATE_REPO.isEmpty()
+            ? null : "https://github.com/" + BuildConfig.UPDATE_REPO + "/releases/latest";
 
     private TextView titleView;
     private TextView statusView;
@@ -87,7 +88,12 @@ public class BootstrapActivity extends AppCompatActivity {
 
         String targetPackage = getIntent().getStringExtra(EXTRA_TARGET_PACKAGE);
         actionsRow = findViewById(R.id.bootstrap_actions);
+        // Supernova: without a release repository there is nowhere to send the player.
+        findViewById(R.id.bootstrap_action_update).setVisibility(RELEASES_URL == null ? View.GONE : View.VISIBLE);
         findViewById(R.id.bootstrap_action_update).setOnClickListener(v -> {
+            if (RELEASES_URL == null) {
+                return;
+            }
             Intent open = new Intent(Intent.ACTION_VIEW, Uri.parse(RELEASES_URL));
             try {
                 startActivity(open);

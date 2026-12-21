@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">TOH-Shell</string>
+    <string name="app_name">Supernova</string>
     <string name="home_subtitle">Among Us MOD ランチャー</string>
     <string name="update_available_title">新しいバージョンがあります</string>
     <string name="update_available_text">v%1$s が出ています（今は v%2$s）。APK をダウンロードして、上書きでインストールしてください。</string>
@@ -92,18 +92,13 @@
     <string name="section_status">状態</string>
     <string name="section_guide">導入案内</string>
     <string name="guide_steps_title">はじめかた</string>
-    <string name="guide_steps">1. Among Us を Google Play から入れておきます。このアプリにゲーム本体は入っていません。\n2. 初めて開いたときに「すべてのファイルへのアクセス」を許可します。MOD のファイルを置くのに使います。\n3. 公式サーバーで遊ぶには、ホームの Google の「ログイン」からログインします。\n4. ホームの「プレイ」を押すと、TOH-Shell を読み込んだ Among Us が起動します。</string>
-    <string name="guide_host_title">部屋を立てるには</string>
-    <string name="guide_host">TOH-Shell は、部屋を立てるホストだけが入れれば遊べる MOD です。参加する人は MOD を入れなくても遊べます。\nスマホで部屋を立てる機能は、今は許可されたアカウントだけが使えます。許可のないアカウントでは部屋を作るボタンが出ません。ほかの人の部屋にはそのまま参加できます。</string>
     <string name="guide_credits_title">このアプリについて</string>
-    <string name="guide_credits">このランチャーは FusionCore（All-Of-Us-Mods）をもとに、End K not と More Roles Plus のランチャーの変更を取り込んで作っています。GNU GPL v3.0 のもとで使っています。\nこのアプリは Innersloth LLC とは関係がなく、Innersloth が承認・後援したものではありません。</string>
     <string name="section_settings">設定</string>
     <string name="settings_page_desc">ゲームを起動するときの設定です。ふだんは変えなくて大丈夫です。</string>
     <string name="settings_page_open">起動の設定を開く</string>
     <string name="section_logs">ログ</string>
     <string name="logs_page_title">不具合があったとき</string>
     <string name="logs_page_desc">うまく起動しない・途中で落ちるときは、ログをまとめて共有できます。共有先を選ぶ画面が出るので、送る相手を確かめてから送ってください。</string>
-    <string name="tile_mod">TOH-Shell バージョン</string>
     <string name="tile_game">Among Us バージョン</string>
     <string name="account_google">Google アカウント</string>
 </resources>

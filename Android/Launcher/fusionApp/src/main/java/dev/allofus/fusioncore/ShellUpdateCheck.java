@@ -18,9 +18,10 @@ import java.nio.charset.StandardCharsets;
  */
 final class ShellUpdateCheck {
     private static final String TAG = "ShellUpdateCheck";
-    private static final String LATEST_URL = "https://api.github.com/repos/sijimi2222/TownOfHost-Shell/releases/latest";
-    // Only APKs from TOH-Shell's own releases are offered.
-    private static final String DOWNLOAD_PREFIX = "https://github.com/sijimi2222/TownOfHost-Shell/releases/download/";
+    // Supernova: the repository comes from the build (BuildConfig.UPDATE_REPO, "owner/name").
+    private static final String LATEST_URL = "https://api.github.com/repos/" + BuildConfig.UPDATE_REPO + "/releases/latest";
+    // Only APKs from that repository's own releases are offered.
+    private static final String DOWNLOAD_PREFIX = "https://github.com/" + BuildConfig.UPDATE_REPO + "/releases/download/";
     private static final int TIMEOUT_MS = 15000;
     private static final int MAX_BYTES = 2 * 1024 * 1024;
 
@@ -39,7 +40,7 @@ final class ShellUpdateCheck {
 
     /** Returns the newer release, or null when there is none or the check failed. */
     static Update fetch(String currentVersion) {
-        if (currentVersion == null || currentVersion.trim().isEmpty()) {
+        if (BuildConfig.UPDATE_REPO.isEmpty() || currentVersion == null || currentVersion.trim().isEmpty()) {
             return null;
         }
         HttpURLConnection connection = null;
@@ -47,7 +48,7 @@ final class ShellUpdateCheck {
             connection = (HttpURLConnection) new URL(LATEST_URL).openConnection();
             connection.setConnectTimeout(TIMEOUT_MS);
             connection.setReadTimeout(TIMEOUT_MS);
-            connection.setRequestProperty("User-Agent", "TOH-Shell-Android-Launcher");
+            connection.setRequestProperty("User-Agent", "Supernova-Android-Launcher");
             connection.setRequestProperty("Accept", "application/vnd.github+json");
             if (connection.getResponseCode() != 200) {
                 Log.w(TAG, "update check: HTTP " + connection.getResponseCode());

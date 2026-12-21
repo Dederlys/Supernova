@@ -36,7 +36,7 @@ public final class ModStore {
     private static final String PREFS = "mod_store";
     private static final String PREF_SELECTED = "selected";
     /** The mod chosen when the player never picked one: the one this launcher has always carried. */
-    public static final String DEFAULT_MOD = "tohshell";
+    public static final String DEFAULT_MOD = "projetmogus";
 
     private static final String BUNDLED_DIR = "plugins";
     private static final String INSTALLED = "installed.properties";

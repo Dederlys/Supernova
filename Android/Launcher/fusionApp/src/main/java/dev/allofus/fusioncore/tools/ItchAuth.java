@@ -32,7 +32,7 @@ import javax.crypto.spec.GCMParameterSpec;
  * itch.io sign-in for the launcher.
  *
  * The launcher opens the itch.io OAuth page in a browser tab; itch.io sends the browser back to
- * {@code tohshell://itch-auth} with the access token in the URL fragment, which
+ * {@code supernova://itch-auth} with the access token in the URL fragment, which
  * {@code ItchAuthCallbackActivity} receives. The token is encrypted with a key that lives in the
  * Android Keystore and stored in the launcher's private files directory for the game package.
  * When the game starts, {@code BootstrapActivity} decrypts it and hands it to the game process
@@ -54,14 +54,14 @@ public final class ItchAuth {
     private static final String REDIRECT_URI = REDIRECT_SCHEME + "://" + REDIRECT_HOST;
     private static final String AUTHORIZE_URL = "https://itch.io/user/oauth";
     /** Environment variable the game reads the token from (set for this process only). */
-    public static final String TOKEN_ENV = "TOHSHELL_ITCH_TOKEN";
+    public static final String TOKEN_ENV = "SUPERNOVA_ITCH_TOKEN";
     /** Encrypted token file: one version byte, the 12-byte GCM nonce, then the ciphertext. */
-    public static final String ENCRYPTED_FILE_NAME = "TOHShell.ItchApiKey.enc";
+    public static final String ENCRYPTED_FILE_NAME = "Supernova.ItchApiKey.enc";
     /** Plaintext token file written by earlier launcher builds; migrated and deleted on sight. */
-    public static final String LEGACY_FILE_NAME = "TOHShell.ItchApiKey.txt";
+    public static final String LEGACY_FILE_NAME = "Supernova.ItchApiKey.txt";
     /** Written by the game when the token was rejected repeatedly; consumed on the next launcher start. */
-    public static final String FAILED_MARKER_NAME = "TOHShell.ItchApiKey.failed";
-    private static final String KEY_ALIAS = "tohshell.itch.token";
+    public static final String FAILED_MARKER_NAME = "Supernova.ItchApiKey.failed";
+    private static final String KEY_ALIAS = "supernova.itch.token";
     private static final String KEYSTORE = "AndroidKeyStore";
     private static final String CIPHER = "AES/GCM/NoPadding";
     private static final byte FORMAT_VERSION = 1;

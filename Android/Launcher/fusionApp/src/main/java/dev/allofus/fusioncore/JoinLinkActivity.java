@@ -20,14 +20,14 @@ import java.util.regex.Pattern;
 import dev.allofus.fusioncore.tools.Utilities;
 
 /**
- * Receives {@code tohshell://join/<code>} from the room link page (the lobby's share button / Discord).
+ * Receives {@code supernova://join/<code>} from the room link page (the lobby's share button / Discord).
  * Same hand-off as the Windows installer: the room code and the time are written to
- * {@code BepInEx/config/tohshell-join.txt}, which the mod picks up on the main menu and joins on the
+ * {@code BepInEx/config/supernova-join.txt}, which the mod picks up on the main menu and joins on the
  * server. A running game is brought to the front; otherwise the launcher starts it.
  */
 public class JoinLinkActivity extends Activity {
     private static final String TAG = "FusionCore";
-    private static final String FILE_NAME = "tohshell-join.txt";
+    private static final String FILE_NAME = "supernova-join.txt";
     private static final Pattern CODE = Pattern.compile("^/?([A-Za-z]{4}|[A-Za-z]{6})/?$");
 
     @Override
@@ -53,9 +53,9 @@ public class JoinLinkActivity extends Activity {
         finish();
     }
 
-    // tohshell://join/ABCDEF → "ABCDEF" (anything else → null)
+    // supernova://join/ABCDEF → "ABCDEF" (anything else → null)
     static String parse(Uri uri) {
-        if (uri == null || !"tohshell".equalsIgnoreCase(uri.getScheme()) || !"join".equalsIgnoreCase(uri.getHost())) {
+        if (uri == null || !"supernova".equalsIgnoreCase(uri.getScheme()) || !"join".equalsIgnoreCase(uri.getHost())) {
             return null;
         }
         String path = uri.getPath();
