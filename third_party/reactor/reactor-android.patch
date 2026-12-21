@@ -1,3 +1,62 @@
+diff --git a/Reactor/Networking/Patches/ClientPatches.cs b/Reactor/Networking/Patches/ClientPatches.cs
+index a9c9f6b..13ca542 100644
+--- a/Reactor/Networking/Patches/ClientPatches.cs
++++ b/Reactor/Networking/Patches/ClientPatches.cs
+@@ -347,17 +347,53 @@ internal static class ClientPatches
+     [HarmonyPatch(typeof(InnerNetClient), nameof(InnerNetClient.GetConnectionData))]
+     public static class HandshakePatch
+     {
+-        public static void Prefix(ref bool useDtlsLayout)
++        // Supernova: set while this patch calls GetConnectionData itself (see Prefix).
++        [ThreadStatic]
++        private static bool _callingOriginal;
++
++        public static bool Prefix(InnerNetClient? __instance, ref bool useDtlsLayout, string matchmakerToken, ref Il2CppStructArray<byte> __result)
+         {
++            if (_callingOriginal)
++            {
++                return true;
++            }
++
+             // Due to reasons currently unknown, the useDtlsLayout parameter sometimes doesn't reflect whether DTLS
+             // is actually supposed to be enabled. This causes a bad handshake message and a quick disconnect.
+             // The field on AmongUsClient appears to be more reliable, so override this parameter with what it is supposed to be.
+             Info($"Currently using dtls: {useDtlsLayout}. Should use dtls: {AmongUsClient.Instance.useDtls}");
+             useDtlsLayout = AmongUsClient.Instance.useDtls;
++
++            if (__instance != null)
++            {
++                return true;
++            }
++
++            // Supernova: GetConnectionData never reads `this`, and the Android build of the game (clang) does not
++            // pass it on the direct call from CoConnect. The hook then gets a null instance, and the interop method
++            // throws before it reaches the game's code. Run it on the client instead; the result is the same.
++            Warning("GetConnectionData was called without an instance, calling it on AmongUsClient.Instance");
++            _callingOriginal = true;
++            try
++            {
++                __result = AmongUsClient.Instance.GetConnectionData(useDtlsLayout, matchmakerToken);
++            }
++            finally
++            {
++                _callingOriginal = false;
++            }
++
++            return false;
+         }
+ 
+         public static void Postfix(ref Il2CppStructArray<byte> __result)
+         {
++            if (_callingOriginal)
++            {
++                // The outer call appends the handshake.
++                return;
++            }
++
+             var handshake = new MessageWriter(1000);
+ 
+             handshake.Write(__result);
 diff --git a/Reactor/Networking/Rpc/MethodRpc.cs b/Reactor/Networking/Rpc/MethodRpc.cs
 index 4901635..c6a9953 100644
 --- a/Reactor/Networking/Rpc/MethodRpc.cs

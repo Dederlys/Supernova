@@ -14,7 +14,7 @@
 param(
     [Parameter(Mandatory = $true)][string]$ModProject,
     [string]$ReactorVersion = "2.5.1-ci.435",
-    # Reactor rebuilt with third_party\reactor\methodrpc-harmony.patch (see its README).
+    # Reactor rebuilt with third_party\reactor\reactor-android.patch (see its README).
     # When the file is missing, the unpatched NuGet build is bundled instead.
     [string]$PatchedReactor = "",
     [string]$MiraApiVersion = "0.6.1",
@@ -53,7 +53,7 @@ $reactorLabel = $ReactorVersion
 if (-not $PatchedReactor) { $PatchedReactor = Join-Path $root "build\reactor\Reactor.dll" }
 if (Test-Path $PatchedReactor) {
     $reactor = $PatchedReactor
-    $reactorLabel = "$ReactorVersion-supernova.1"
+    $reactorLabel = "$ReactorVersion-supernova.2"
 } else {
     Write-Warning "Patched Reactor not found: bundling the NuGet build, whose [MethodRpc] does not work on Android."
 }
