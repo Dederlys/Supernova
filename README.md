@@ -1,31 +1,51 @@
-# TOH-Shell Launcher (Android)
+# Supernova
 
-スマホに入っている正規の Among Us を、[TownOfHost-Shell](https://github.com/sijimi2222/TownOfHost-Shell)（TOH-Shell）を読み込んだ状態で起動する Android アプリのソースです。
-Android launcher that starts the Among Us installed on the device with the TOH-Shell mod loaded.
+Lanceur Android qui démarre l'Among Us installé sur le téléphone avec des mods BepInEx chargés. Il embarque aujourd'hui [Projet Mogus](https://github.com/Dederlys/ProjectMogus), avec Reactor et MiraAPI.
 
-- 配布している APK は [TownOfHost-Shell の Releases](https://github.com/sijimi2222/TownOfHost-Shell/releases/latest) にあります（`TOH-Shell-Android-Launcher_v*.apk`）。
-- ゲーム本体は入っていません。先に Google Play から Among Us を入れておいてください。
-- Android 8.1 以降・arm64 の端末が対象です。
+- L'application ne contient pas le jeu : Among Us doit être installé depuis Google Play.
+- Android 8.1 ou plus récent, appareil arm64.
+- État : première compilation de test (0.1.0). Rien n'a encore été vérifié sur un téléphone.
 
-This mod is not affiliated with Among Us or Innersloth LLC, and the content contained therein is not endorsed or otherwise sponsored by Innersloth LLC. Portions of the materials contained herein are property of Innersloth LLC. © Innersloth LLC.
+Supernova n'est pas affilié à Among Us ni à Innersloth LLC, et son contenu n'est ni approuvé ni parrainé par Innersloth LLC. Certains éléments sont la propriété d'Innersloth LLC. © Innersloth LLC.
 
-## もとにしたもの / Credits
+## Compiler
 
-このランチャーは次のプロジェクトをもとにしています（すべて GPL-3.0）。
+Il faut JDK 17, le SDK Android (plateforme 37, build-tools, NDK `28.2.13676358`, CMake 3.22.1), le SDK .NET et Python 3.
 
-- [FusionCore](https://github.com/All-Of-Us-Mods/FusionCore)（XtraCube / All-Of-Us-Mods）— ランチャーの本体
-- [End K not](https://github.com/waffle-ful/Aeterna-End-K-not)（waffle-ful）— ランチャーの変更
-- [More Roles Plus](https://github.com/haru03741-glitch/More-Roles-Plus)（haru03741-glitch）— このコピーの取り元。ログインなどの変更
+```powershell
+.\tools\build-apk.ps1 -ModProject F:\Code\ProjetMogus\ProjetMogus.csproj
+```
 
-取り込みの記録は [`Android/Launcher/UPSTREAM.md`](Android/Launcher/UPSTREAM.md)、同梱している第三者ソフトウェアは [`THIRD-PARTY-NOTICES.md`](THIRD-PARTY-NOTICES.md) にあります。
+Le script compile le mod, range sa DLL et ses bibliothèques dans `build-android/apk-assets/`, compile le lanceur et écrit l'APK dans `livrable/`. Ses paramètres donnent les chemins du JDK et du SDK.
 
-## ビルド / Build
+| Dossier de l'APK | Contenu | Installé par |
+|---|---|---|
+| `assets/plugins/` | La DLL de chaque mod du catalogue (`assets/mods/catalog.json`) | `mods/ModStore.java` |
+| `assets/libs/` | Les bibliothèques communes aux mods : Reactor, MiraAPI | `tools/PluginInstaller.java` |
 
-手順は [`Android/Launcher/README.md`](Android/Launcher/README.md) を見てください。同梱する TOH-Shell の DLL は、TownOfHost-Shell リポジトリの Android 用ビルドで作り、
-`build-android/apk-assets/plugins/` に置きます（このフォルダーはリポジトリに入れていません）。
+Le détail de la compilation du lanceur est dans [`Android/Launcher/README.md`](Android/Launcher/README.md).
 
-- `tools/AndroidDotnetPatch`・`tools/InteropWbPatch`：APK に同梱している BepInEx / .NET のファイルへの変更を、元のファイルから再現する道具です。
+## D'où vient le code
 
-## ライセンス / License
+Supernova est une copie renommée du [lanceur Android de TOH-Shell](https://github.com/sijimi2222/TOH-Shell-Android-Launcher) (sijimi2222), lui-même issu de :
 
-GNU General Public License v3.0（[`LICENSE`](LICENSE)）。同梱している第三者ソフトウェアはそれぞれのライセンスに従います。
+- [FusionCore](https://github.com/All-Of-Us-Mods/FusionCore) (XtraCube / All-Of-Us-Mods) : le cœur du lanceur ;
+- [End K not](https://github.com/waffle-ful/Aeterna-End-K-not) (waffle-ful) : modifications du lanceur ;
+- [More Roles Plus](https://github.com/haru03741-glitch/More-Roles-Plus) (haru03741-glitch) : connexion au compte et autres modifications.
+
+Tous sont sous GPL-3.0. Le suivi de l'amont est dans [`Android/Launcher/UPSTREAM.md`](Android/Launcher/UPSTREAM.md), les logiciels tiers embarqués dans [`THIRD-PARTY-NOTICES.md`](THIRD-PARTY-NOTICES.md).
+
+Ce que Supernova change par rapport au lanceur de TOH-Shell :
+
+- nom, identifiant d'application (`io.github.dederlys.supernova`), icône et bannière (dessinées par `tools/branding/make_art.py`) ;
+- mod embarqué : Projet Mogus à la place de TOH-Shell ;
+- bibliothèques communes (`assets/libs/`) installées à côté du mod ;
+- recherche de mise à jour du lanceur désactivée tant qu'aucun dépôt de versions n'est indiqué (`-PlauncherUpdateRepo=propriétaire/nom`) ;
+- permission micro retirée ;
+- textes en français.
+
+`tools/AndroidDotnetPatch` et `tools/InteropWbPatch` viennent du lanceur de TOH-Shell : ils reproduisent, à partir des fichiers d'origine, les modifications des fichiers BepInEx et .NET embarqués.
+
+## Licence
+
+GNU General Public License v3.0 ([`LICENSE`](LICENSE)). Les logiciels tiers embarqués gardent leur propre licence.

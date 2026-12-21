@@ -148,3 +148,18 @@ THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
 (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
 OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 ```
+
+## Mods and libraries bundled by Supernova
+
+Bundled as separate files under `assets/plugins/` and `assets/libs/` of the APK; the launcher only
+copies them into BepInEx/plugins.
+
+- **Reactor** (NuclearPowered) — LGPL-3.0-or-later (`licenses/LGPL-3.0.txt`).
+  https://github.com/NuclearPowered/Reactor
+  Built from commit `fa42127` with `third_party/reactor/methodrpc-harmony.patch`, which hooks
+  method rpcs with Harmony where legacy MonoMod's `Detour` is absent.
+- **MiraAPI** (All-Of-Us-Mods) — LGPL-2.1 (`licenses/LGPL-2.1.txt`).
+  https://github.com/All-Of-Us-Mods/MiraAPI
+  Unmodified NuGet build `AllOfUs.MiraAPI` 0.6.1.
+- **Projet Mogus** (Dederlys) — GPL-3.0 (`LICENSE`).
+  https://github.com/Dederlys/ProjectMogus
