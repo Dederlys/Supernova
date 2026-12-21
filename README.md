@@ -4,7 +4,7 @@ Lanceur Android qui démarre l'Among Us installé sur le téléphone avec des mo
 
 - L'application ne contient pas le jeu : Among Us doit être installé depuis Google Play.
 - Android 8.1 ou plus récent, appareil arm64.
-- État : version de test 0.1.1. Vu sur un téléphone avec la 0.1.0 : le jeu démarre, BepInEx tourne et Reactor commence à se charger. Le chargement des mods et la connexion Google de la 0.1.1 restent à vérifier.
+- État : version de test 0.1.2. Vu sur un téléphone avec la 0.1.1 : le jeu démarre avec Reactor, MiraAPI et Projet Mogus chargés, et la connexion Google aboutit. Créer ou rejoindre une partie échouait ; le correctif de la 0.1.2 reste à vérifier.
 - Le premier lancement demande une connexion Internet : le lanceur télécharge le moteur Unity complet (36 Mo) et BepInEx prépare les fichiers du jeu.
 
 Supernova n'est pas affilié à Among Us ni à Innersloth LLC, et son contenu n'est ni approuvé ni parrainé par Innersloth LLC. Certains éléments sont la propriété d'Innersloth LLC. © Innersloth LLC.
