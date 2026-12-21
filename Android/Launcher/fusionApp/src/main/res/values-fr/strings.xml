@@ -24,6 +24,9 @@
     <string name="bootstrap_status_copy_assets">Copie des données Unity…</string>
     <string name="bootstrap_status_detecting_version">Détection de la version d\'Unity…</string>
     <string name="bootstrap_status_extracting_runtime">Extraction des fichiers d\'exécution…</string>
+    <string name="bootstrap_status_downloading_libunity">Téléchargement du moteur Unity…</string>
+    <string name="bootstrap_download_progress">%1$d %% (%2$s / %3$s Mo)</string>
+    <string name="bootstrap_libunity_unavailable">Le moteur Unity n\'a pas pu être téléchargé. Le jeu démarre, mais les mods ne se chargeront pas. Vérifie la connexion et relance.</string>
     <string name="bootstrap_status_installing_plugin">Préparation du mod…</string>
     <string name="bootstrap_status_installing_interop">Installation des assemblies d\'interop incluses…</string>
     <string name="bootstrap_status_installing_hooks">Installation des crochets…</string>

@@ -61,6 +61,7 @@ FusionConfig fusion_parse_config(JNIEnv *env, jobject jFusionConfig)
     GET_JSTRING_FIELD(dotnetDirectory);
     GET_JSTRING_FIELD(unityDataDirectory);
     GET_JSTRING_FIELD(unityVersion);
+    GET_JBOOLEAN_FIELD(useOriginalLibUnity);
     config.fusionVariables = get_string_array_field(env, jFusionConfig, "fusionVariables");
     config.auxiliaryPluginFolders = get_string_array_field(env, jFusionConfig, "auxiliaryPluginFolders");
     config.initialized = true;
@@ -78,4 +79,5 @@ void fusion_print_config(const FusionConfig &config)
     log_format(LogLevel::DEBUG, TAG, "Dotnet Path: {}", config.dotnetDirectory);
     log_format(LogLevel::DEBUG, TAG, "Unity Data Directory: {}", config.unityDataDirectory);
     log_format(LogLevel::DEBUG, TAG, "Unity Version: {}", config.unityVersion);
+    log_format(LogLevel::DEBUG, TAG, "Use Original LibUnity: {}", config.useOriginalLibUnity);
 }

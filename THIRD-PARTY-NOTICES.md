@@ -163,3 +163,10 @@ copies them into BepInEx/plugins.
   Unmodified NuGet build `AllOfUs.MiraAPI` 0.6.1.
 - **Projet Mogus** (Dederlys) — GPL-3.0 (`LICENSE`).
   https://github.com/Dederlys/ProjectMogus
+
+## Downloaded at first launch, not part of the APK
+
+- **Unity engine library** (`libunity.so` and its symbol file, Unity 2022.3.62f3, arm64-v8a) — Unity
+  Technologies, proprietary. Downloaded from the releases of
+  https://github.com/All-Of-Us-Mods/FusionCore.UnityDependencies and loaded in place of the game's own
+  `libunity.so` only when its SHA-256 matches the value in `Android/Launcher/fusionApp/build.gradle.kts`.

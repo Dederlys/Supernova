@@ -20,6 +20,7 @@ add_library(fusion SHARED
         src/vitals.cpp
         src/hooking/allocator.cpp
         src/hooking/il2cpp.cpp
+        src/hooking/libunity.cpp
         src/hooking/safehook.cpp
         src/utilities/asm.cpp
         src/utilities/elf.cpp

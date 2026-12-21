@@ -14,6 +14,7 @@
 #include <hooking/il2cpp.h>
 #include <hooking/safehook.h>
 #include <hooking/allocator.h>
+#include <hooking/libunity.h>
 #include <dotnet.h>
 #include <external/dobby.h>
 #include <utilities/java.h>
@@ -32,8 +33,17 @@ static bool execute_fusion_config(const FusionConfig &config)
     fs::path codeCache(config.codeCacheDirectory);
 
     fs::path libIl2Cpp = gameLibsPath / "libil2cpp.so";
-    // The game's own libunity is used unmodified.
-    std::string libUnityPath = (gameLibsPath / "libunity.so").string();
+    // Supernova: the complete libunity downloaded by the launcher replaces the game's own, which
+    // lacks the internal calls mods need. try_hook_libunity falls back to the game's library when
+    // the complete one cannot be loaded or patched.
+    std::string gameLibUnityPath = (gameLibsPath / "libunity.so").string();
+    std::string libUnityPath = gameLibUnityPath;
+    if (!config.useOriginalLibUnity)
+    {
+        libUnityPath = (codeCache / "libunity.so").string();
+        try_hook_libunity(libUnityPath, gameLibUnityPath);
+    }
+    log_format(LogLevel::INFO, TAG, "libunity: {}", libUnityPath);
 
     fs::path patchedLibIl2Cpp = codeCache / "libil2cpp.so";
     allocate_setup_injected(libIl2Cpp.c_str(), patchedLibIl2Cpp.c_str(), 1024 * 1024);

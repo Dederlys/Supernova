@@ -32,6 +32,15 @@ git subtree pull --prefix=Android/Launcher https://github.com/All-Of-Us-Mods/Fus
 - `fusionApp/src/main/jniLibs/arm64-v8a/libdobby.so` is rebuilt from Dobby `f4643b8d` with the
   page-boundary fix in `third_party/dobby/` (see its README); upstream ships an unpatched binary.
 
+## Complete libunity (Supernova)
+
+Upstream downloads a complete `libunity.so` for the game's Unity version and loads it instead of the
+game's own, whose unused engine code (and internal calls such as `AssetBundle.LoadAsset`) is removed.
+The TOH-Shell launcher dropped that; Supernova brings it back from upstream `e3aa9b4`
+(`tools/LibUnityDownloader.java`, `jni/fusion/src/hooking/libunity.cpp`, `FusionConfig.useOriginalLibUnity`)
+with two changes: a download is only accepted when its SHA-256 matches `unityLibSha256` /
+`unitySymSha256` in `fusionApp/build.gradle.kts`, and every failure falls back to the game's library.
+
 ## Running under arm64 translation (x86_64 emulators)
 
 Support for x86_64 hosts that run the arm64 code through a binary translator follows upstream

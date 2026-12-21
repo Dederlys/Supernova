@@ -15,6 +15,7 @@ struct FusionConfig {
     std::string dotnetDirectory;
     std::string unityDataDirectory;
     std::string unityVersion;
+    bool useOriginalLibUnity = true;
     std::vector<std::string> fusionVariables;
     std::vector<std::string> auxiliaryPluginFolders;
 };

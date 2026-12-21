@@ -32,6 +32,7 @@ import dev.allofus.fusioncore.tools.FusionConfig;
 import dev.allofus.fusioncore.tools.GameClassLoaderFactory;
 import dev.allofus.fusioncore.tools.GameDataStager;
 import dev.allofus.fusioncore.tools.BootTimeline;
+import dev.allofus.fusioncore.tools.LibUnityDownloader;
 import dev.allofus.fusioncore.tools.LogBundle;
 import dev.allofus.fusioncore.tools.Utilities;
 import dev.allofus.fusioncore.tools.InteropInstaller;
@@ -353,15 +354,6 @@ public class BootstrapActivity extends AppCompatActivity {
         File dataOnSdCard = Utilities.getExternalFusionCoreDirectory(targetPackage);
         File codeCacheScoped = new File(appContext.getCodeCacheDir(), targetPackage);
 
-        // Earlier launcher builds copied an unstripped libunity into this directory. It comes first
-        // in the native library search order, so a leftover copy must not stay behind.
-        for (String stale : new String[]{"libunity.so", "libunity.sym.so", "libunity.cache.properties"}) {
-            File file = new File(codeCacheScoped, stale);
-            if (file.exists() && !file.delete()) {
-                Log.w(TAG, "Could not remove stale " + file);
-            }
-        }
-
         setPhaseStatus(getString(R.string.bootstrap_status_copy_assets));
         File copiedData = new File(appDataDir, "Data_copy");
         PackageInfo gameInfo = null;
@@ -397,6 +389,7 @@ public class BootstrapActivity extends AppCompatActivity {
             }
         }
 
+        boolean useOriginalLibUnity = !prepareCompleteLibUnity(codeCacheScoped, version);
         BootTimeline.mark("version");
         setPhaseStatus(getString(R.string.bootstrap_status_extracting_runtime));
 
@@ -454,9 +447,64 @@ public class BootstrapActivity extends AppCompatActivity {
                 dotnetDir.getAbsolutePath(),
                 copiedData.getAbsolutePath(),
                 version,
+                useOriginalLibUnity,
                 new String[]{},
                 new String[]{}
         );
+    }
+
+    /**
+     * Supernova: puts the complete Unity engine library in the code cache (see
+     * {@link LibUnityDownloader}). The directory comes first in the game's native library search
+     * order, so when the complete library cannot be had, no copy of it may stay behind: the game
+     * then runs on its own libunity, and mods that load assets fail to start.
+     *
+     * @return true when the complete library is in place
+     */
+    private boolean prepareCompleteLibUnity(File codeCacheScoped, String version) {
+        if (version == null || !version.trim().equals(BuildConfig.BUNDLED_UNITY_VERSION)) {
+            Log.e(TAG, "No complete libunity for Unity " + version + "; using the game's own");
+            LibUnityDownloader.discard(codeCacheScoped);
+            return false;
+        }
+        boolean ready = LibUnityDownloader.ensure(codeCacheScoped, version.trim(), "arm64-v8a",
+                BuildConfig.UNITY_LIB_SHA256, BuildConfig.UNITY_SYM_SHA256, this::setDownloadStatus);
+        if (!ready) {
+            Log.e(TAG, "Complete libunity unavailable; using the game's own. Mods that load assets will not start.");
+            LibUnityDownloader.discard(codeCacheScoped);
+            runOnMainThread(() -> Toast.makeText(this, R.string.bootstrap_libunity_unavailable, Toast.LENGTH_LONG).show());
+        }
+        return ready;
+    }
+
+    private void setDownloadStatus(long downloadedBytes, long totalBytes) {
+        runOnMainThread(() -> {
+            if (statusView != null) {
+                statusView.setText(getString(R.string.bootstrap_status_downloading_libunity));
+            }
+            if (spinnerProgress != null) {
+                spinnerProgress.setVisibility(View.GONE);
+            }
+            if (downloadProgress != null) {
+                downloadProgress.setVisibility(View.VISIBLE);
+                downloadProgress.setIndeterminate(totalBytes <= 0L);
+                if (totalBytes > 0L) {
+                    downloadProgress.setMax(1000);
+                    downloadProgress.setProgress((int) (downloadedBytes * 1000L / totalBytes));
+                }
+            }
+            if (progressDetailsView != null) {
+                progressDetailsView.setVisibility(View.VISIBLE);
+                progressDetailsView.setText(getString(R.string.bootstrap_download_progress,
+                        totalBytes > 0L ? (int) (downloadedBytes * 100L / totalBytes) : 0,
+                        formatMegabytes(downloadedBytes),
+                        totalBytes > 0L ? formatMegabytes(totalBytes) : "?"));
+            }
+        });
+    }
+
+    private static String formatMegabytes(long bytes) {
+        return String.format(java.util.Locale.ROOT, "%.1f", bytes / (1024.0 * 1024.0));
     }
 
     /**

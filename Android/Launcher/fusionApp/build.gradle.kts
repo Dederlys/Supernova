@@ -6,10 +6,18 @@ plugins {
 
 
 // ---- Unity version the launcher is built for ----
-// The game's own libunity is used as-is. The bundled Unity support libraries that BepInEx
-// generates its interop against are version-specific, so BootstrapActivity refuses a game on a
-// different Unity version in store builds (debug builds proceed with a warning).
+// The bundled Unity support libraries that BepInEx generates its interop against are
+// version-specific, so BootstrapActivity refuses a game on a different Unity version in store
+// builds (debug builds proceed with a warning).
 val bundledUnityVersion = "2022.3.62f3"
+
+// Supernova: the game's own libunity has the engine code the game never calls removed, and with
+// it internal calls that Reactor, MiraAPI and the mods need (AssetBundle.LoadAsset, ...). The
+// launcher downloads the complete library FusionCore publishes for this Unity version
+// (All-Of-Us-Mods/FusionCore.UnityDependencies, release tag = Unity version) and only loads it
+// when it matches these SHA-256 values (arm64-v8a). Update them together with the version.
+val unityLibSha256 = "69e92df2e98dc260086e45e77a201df1d6f1759a146b7434667318da2cbbf5b6"
+val unitySymSha256 = "f73e93f8b29ef844e38564ffd5ffe42a2ae398d6f363a5ae45af4fc9078c4b36"
 
 // The game's main activity is instantiated as a subclass shipped in its own dex
 // (assets/bridge/fusion-bridge.dex) and defined under the game class loader, so it can extend
@@ -111,6 +119,8 @@ android {
             // abiFilters.add("armeabi-v7a")
         }
         buildConfigField("String", "BUNDLED_UNITY_VERSION", "\"$bundledUnityVersion\"")
+        buildConfigField("String", "UNITY_LIB_SHA256", "\"$unityLibSha256\"")
+        buildConfigField("String", "UNITY_SYM_SHA256", "\"$unitySymSha256\"")
         // Where the list of downloadable mods comes from, and the public key its signature is
         // checked with (base64 X.509, EC P-256). Both empty: the launcher offers only the mods
         // bundled in the APK. Set with -PlauncherCatalogUrl=... -PlauncherCatalogKey=...
