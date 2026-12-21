@@ -49,7 +49,11 @@ stores go through the game's GC write barrier (`IL2CPP.FieldWriteWbarrierStub`,
 unmodified file by [`tools/InteropWbPatch`](./tools/InteropWbPatch/). `core/BepInEx.Unity.IL2CPP.dll` is modified so that
 the Unity log source no longer stops the plugin loader when the game's Unity engine lacks the
 `UnityEngine.Application::SetLogCallbackDefined` icall (the call is wrapped in a try/catch); this is reproduced from the
-unmodified file by [`tools/AndroidDotnetPatch`](./tools/AndroidDotnetPatch/). The other files are unmodified.
+unmodified file by [`tools/AndroidDotnetPatch`](./tools/AndroidDotnetPatch/). `core/Il2CppInterop.HarmonySupport.dll` is
+modified so that the copy of a game method which Harmony patches converts its instance without a null check: the
+Android game calls methods that do not read `this` without an instance, and the check kept the original from
+running (adds `Il2CppDetourMethodPatcher.SupernovaAllowNullThis`, called at the end of `CopyOriginal`); this is
+reproduced from the unmodified file by [`tools/InteropNullThisPatch`](./tools/InteropNullThisPatch/). The other files are unmodified.
 The MonoMod libraries in the same zip are covered below. The full license texts are in [`licenses/`](./licenses/).
 
 ランチャーの APK に同梱し、初回起動時に端末へ展開しています。`Il2CppInterop.Runtime.dll` は参照の書き込みが GC の書き込みバリアを通るように書き換えています (元のファイルから `tools/InteropWbPatch` で作り直せます)。`BepInEx.Unity.IL2CPP.dll` は、ゲームの Unity に `UnityEngine.Application::SetLogCallbackDefined` の ICall が無くてもプラグインの読み込みが止まらないように、その呼び出しを try/catch で囲んでいます (元のファイルから `tools/AndroidDotnetPatch` で作り直せます)。ほかは無改変です (同じ zip の MonoMod は下の MIT 節を参照)。

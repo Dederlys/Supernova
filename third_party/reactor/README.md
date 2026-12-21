@@ -29,9 +29,12 @@ reaches the game's code.
 The patch makes the prefix call `GetConnectionData` on `AmongUsClient.Instance` when the instance
 is null, and the postfix append the handshake once, in the outer call.
 
-The same cause can affect any Harmony patch on a game method that does not use `this`: on Android
-its `__instance` may be null, and the original then fails with a `NullReferenceException` logged
-as "During invoking native->managed trampoline".
+The same cause affects any Harmony patch on a game method that does not use `this` (MiraAPI's
+patch of `ExileController.ReEnableGameplay` was the next one found). Since Supernova 0.1.3 the
+bundled `Il2CppInterop.HarmonySupport` lets the original run with the null instance
+(`tools/InteropNullThisPatch`, see `Android/Launcher/UPSTREAM.md`), so this change is no longer
+needed for the handshake; it stays as it is harmless. The patch of such a method still receives
+a null `__instance`.
 
 ## Rebuild
 

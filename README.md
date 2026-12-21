@@ -43,6 +43,7 @@ Ce que Supernova change par rapport au lanceur de TOH-Shell :
 - bibliothèques communes (`assets/libs/`) installées à côté du mod ;
 - moteur Unity complet : le `libunity.so` du jeu Android n'a plus les fonctions que le jeu n'appelle pas (`AssetBundle.LoadAsset`, entre autres), dont Reactor, MiraAPI et les mods ont besoin. Comme FusionCore d'origine, le lanceur télécharge au premier lancement le `libunity.so` complet publié par [FusionCore.UnityDependencies](https://github.com/All-Of-Us-Mods/FusionCore.UnityDependencies) ; il ne le charge que si son empreinte SHA-256 est celle inscrite dans `fusionApp/build.gradle.kts` (`tools/LibUnityDownloader.java`, `jni/fusion/src/hooking/libunity.cpp`) ;
 - connexion Google transmise au jeu par le plugin `plugins/SupernovaAuth`, et page du compte Among Us acceptée aussi depuis le menu Partager du navigateur (`GoogleAuthShareActivity`) ;
+- méthodes du jeu appelées sans instance : sur Android, le jeu n'envoie pas l'objet à une méthode qui ne s'en sert pas, et un patch Harmony posé dessus empêchait alors la méthode d'origine de tourner (connexion refusée, réunion qui ne rend pas la main). `tools/InteropNullThisPatch` corrige la bibliothèque `Il2CppInterop.HarmonySupport` embarquée ;
 - recherche de mise à jour du lanceur désactivée tant qu'aucun dépôt de versions n'est indiqué (`-PlauncherUpdateRepo=propriétaire/nom`) ;
 - permission micro retirée ;
 - textes en français.

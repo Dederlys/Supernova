@@ -41,6 +41,22 @@ The TOH-Shell launcher dropped that; Supernova brings it back from upstream `e3a
 with two changes: a download is only accepted when its SHA-256 matches `unityLibSha256` /
 `unitySymSha256` in `fusionApp/build.gradle.kts`, and every failure falls back to the game's library.
 
+## Game methods called without an instance (Supernova)
+
+The Android game is built with clang, which passes nothing meaningful for an argument the callee
+never reads. An instance method that does not use `this` (`InnerNetClient.GetConnectionData`,
+`ExileController.ReEnableGameplay`) is entered with a null instance when the game calls it. Once a
+mod patches such a method with Harmony, the call runs the interop wrapper, whose null check on
+`this` throws before the game's code: the log shows `During invoking native->managed trampoline`
+with a `NullReferenceException`, and the original never runs (no handshake, a meeting that never
+ends). The Windows game always passes the instance.
+
+`tools/InteropNullThisPatch` changes `core/Il2CppInterop.HarmonySupport.dll` in `BepInEx-arm64.zip`:
+`Il2CppDetourMethodPatcher.CopyOriginal()` drops that check in the copy Harmony patches, so the
+original is called with the instance it was given. Wrappers called from mod code keep the check.
+A patch on such a method still receives a null `__instance`. Run the tool again after replacing
+the zip with an upstream one.
+
 ## Running under arm64 translation (x86_64 emulators)
 
 Support for x86_64 hosts that run the arm64 code through a binary translator follows upstream
