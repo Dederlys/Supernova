@@ -1,6 +1,6 @@
 # Supernova
 
-Lanceur Android qui démarre l'Among Us installé sur le téléphone avec des mods BepInEx chargés. Il embarque aujourd'hui [Projet Mogus](https://github.com/Dederlys/ProjectMogus), avec Reactor et MiraAPI.
+Lanceur Android de [Projet Mogus](https://github.com/Dederlys/ProjectMogus) : il démarre l'Among Us installé sur le téléphone avec le mod chargé, ainsi que Reactor et MiraAPI dont il dépend. D'autres mods du même auteur pourront s'y ajouter.
 
 - L'application ne contient pas le jeu : Among Us doit être installé depuis Google Play.
 - Android 8.1 ou plus récent, appareil arm64.
