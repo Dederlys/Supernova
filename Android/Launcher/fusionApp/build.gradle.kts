@@ -170,8 +170,8 @@ android {
         minSdk = 27
         targetSdk = 36
         applicationId = "io.github.dederlys.supernova"
-        versionCode = 6
-        versionName = "0.2.1"
+        versionCode = 7
+        versionName = "0.3.0"
         ndk {
             abiFilters.add("arm64-v8a")
             // abiFilters.add("armeabi-v7a")
@@ -213,10 +213,15 @@ android {
     buildTypes {
         // itch.io sign-in through this launcher's OAuth application (redirect supernova://itch-auth).
         debug {
+            // The test build installs next to the one from Google Play: its own identifier, its
+            // own data, and a name that tells the two icons apart.
+            applicationIdSuffix = ".debug"
+            manifestPlaceholders["appLabel"] = "Supernova Test"
             buildConfigField("String", "ITCH_CLIENT_ID", "\"\"")
             buildConfigField("String", "ITCH_REDIRECT_SCHEME", "\"supernova\"")
         }
         release {
+            manifestPlaceholders["appLabel"] = "@string/app_name"
             buildConfigField("String", "ITCH_CLIENT_ID", "\"\"")
             buildConfigField("String", "ITCH_REDIRECT_SCHEME", "\"supernova\"")
             if (releaseKeystore != null) {
@@ -228,6 +233,14 @@ android {
             //noinspection NotShrinkingResources
             isShrinkResources = false
             proguardFiles("proguard-unity.txt", getDefaultProguardFile("proguard-android-optimize.txt"))
+        }
+    }
+
+    // Google Play would otherwise deliver only the languages of the phone's settings; the app
+    // can be set to another language than the system's, and its texts weigh next to nothing.
+    bundle {
+        language {
+            enableSplit = false
         }
     }
 

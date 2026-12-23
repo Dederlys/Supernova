@@ -599,8 +599,25 @@ public class SelectorActivity extends AppCompatActivity {
         View button = findViewById(R.id.home_update_button);
         String url = catalog.launcherUrl;
         button.setVisibility(url != null ? View.VISIBLE : View.GONE);
-        button.setOnClickListener(v -> openWebPage(url));
+        button.setOnClickListener(v -> openLauncherPage(url));
         findViewById(R.id.home_update_card).setVisibility(View.VISIBLE);
+    }
+
+    /**
+     * Opens the page a newer launcher comes from. A Google Play page goes to the Play Store app,
+     * which updates the launcher in place; anything else, or a phone without the Play Store,
+     * gets a browser tab.
+     */
+    private void openLauncherPage(String url) {
+        if (url.startsWith("https://play.google.com/store/")) {
+            try {
+                startActivity(new Intent(Intent.ACTION_VIEW, android.net.Uri.parse(url)).setPackage("com.android.vending"));
+                return;
+            } catch (Exception e) {
+                Log.i(TAG, "Play Store not available for " + url);
+            }
+        }
+        openWebPage(url);
     }
 
     /** "v0.1.13" or "v0.1.13 · OG" for the version and edition of a plan. */
