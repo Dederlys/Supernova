@@ -4,8 +4,8 @@ Lanceur Android de [Projet Mogus](https://github.com/Dederlys/ProjectMogus) : il
 
 - L'application ne contient pas le jeu : Among Us doit être installé depuis Google Play.
 - Android 8.1 ou plus récent, appareil arm64.
-- État : version de test 0.1.3. Vérifié sur un téléphone (Among Us 2026.12.1) : le jeu démarre avec Reactor, MiraAPI et Projet Mogus chargés, la connexion Google aboutit, une partie locale se joue, réunion comprise, un salon se crée sur un serveur moddé et le téléphone rejoint un salon hébergé par un PC. Reste à vérifier : une manche jouée entre plusieurs appareils. En partie locale, Among Us Android ne joue pas les bruitages de jeu (meurtre, tâches) : c'est le jeu, pas le lanceur.
-- Le premier lancement demande une connexion Internet : le lanceur télécharge le moteur Unity complet (36 Mo) et BepInEx prépare les fichiers du jeu.
+- État : version de test 0.2.0, pas encore essayée sur un téléphone ; le catalogue et le magasin de mods sont couverts par des tests unitaires. La 0.1.3, qui embarquait le mod, a été vérifiée sur un téléphone (Among Us 2026.12.1) : le jeu démarre avec Reactor, MiraAPI et Projet Mogus chargés, la connexion Google aboutit, une partie locale se joue, réunion comprise, un salon se crée sur un serveur moddé et le téléphone rejoint un salon hébergé par un PC. Reste à vérifier : une manche jouée entre plusieurs appareils. En partie locale, Among Us Android ne joue pas les bruitages de jeu (meurtre, tâches) : c'est le jeu, pas le lanceur.
+- L'application ne contient aucun mod : elle télécharge la liste des mods, puis le mod choisi et les bibliothèques qu'il exige. Il faut donc une connexion Internet la première fois et à chaque nouvelle version du mod. BepInEx prépare ensuite les fichiers du jeu au premier lancement.
 
 Supernova n'est pas affilié à Among Us ni à Innersloth LLC, et son contenu n'est ni approuvé ni parrainé par Innersloth LLC. Certains éléments sont la propriété d'Innersloth LLC. © Innersloth LLC.
 
@@ -14,17 +14,33 @@ Supernova n'est pas affilié à Among Us ni à Innersloth LLC, et son contenu n'
 Il faut JDK 17, le SDK Android (plateforme 37, build-tools, NDK `28.2.13676358`, CMake 3.22.1), le SDK .NET et Python 3.
 
 ```powershell
-.\tools\build-apk.ps1 -ModProject F:\Code\ProjetMogus\ProjetMogus.csproj
+.\tools\build-apk.ps1
 ```
 
-Le script compile le mod et le plugin `plugins/SupernovaAuth`, range les DLL dans `build-android/apk-assets/`, compile le lanceur et écrit l'APK dans `livrable/`. Ses paramètres donnent les chemins du JDK et du SDK.
+Le script compile le plugin `plugins/SupernovaAuth`, le range dans `build-android/apk-assets/`, compile le lanceur et écrit l'APK dans `livrable/`. La compilation récupère une fois le moteur Unity complet et vérifie son empreinte (`fetchUnityEngine` dans `fusionApp/build.gradle.kts`). Les paramètres du script donnent l'adresse du catalogue, sa clé publique et les chemins du JDK et du SDK.
 
-| Dossier de l'APK | Contenu | Installé par |
+| Dossier de l'APK | Contenu | Utilisé par |
 |---|---|---|
-| `assets/plugins/` | La DLL de chaque mod du catalogue (`assets/mods/catalog.json`) | `mods/ModStore.java` |
-| `assets/libs/` | Les bibliothèques communes aux mods (Reactor, MiraAPI) et le plugin de connexion SupernovaAuth | `tools/PluginInstaller.java` |
+| `lib/arm64-v8a/` | Le lanceur, le runtime .NET et le moteur Unity complet (`libunity.so`, `libunity.sym.so`) | `jni/fusion/src/hooking/libunity.cpp` |
+| `assets/libs/` | Le plugin de connexion SupernovaAuth | `tools/PluginInstaller.java` |
+
+Les tests unitaires du catalogue et du magasin de mods tournent sur le PC : `gradlew :fusionApp:testDebugUnitTest` dans `Android/Launcher`.
 
 Le détail de la compilation du lanceur est dans [`Android/Launcher/README.md`](Android/Launcher/README.md).
+
+## Catalogue des mods
+
+Le lanceur lit un catalogue signé, publié dans un dépôt à part : un fichier `catalog.json` et sa signature `catalog.json.sig`. Le format est décrit en tête de `mods/ModCatalog.java`.
+
+- Une entrée de type `mod` est ce que le joueur choisit ; aujourd'hui, Projet Mogus.
+- Une entrée de type `support` (Reactor, MiraAPI) n'est jamais proposée : elle est installée parce qu'une version d'un mod l'exige, à la version exacte que cette version nomme.
+- Chaque mod liste ses versions. Le lanceur suit la plus récente, ou celle que le joueur a retenue pour rejoindre un hôte qui n'a pas mis à jour.
+- Une version peut avoir plusieurs éditions : des DLL différentes du même mod, au même numéro, qui jouent ensemble. Projet Mogus en a deux, OG et Starlight.
+- Le catalogue peut fixer la version minimale du lanceur (`minLauncher`) : en dessous, le lanceur ne propose plus que sa mise à jour.
+
+Le lanceur n'accepte un catalogue que si sa signature correspond à la clé publique donnée à la compilation, et un fichier téléchargé que si son empreinte SHA-256 est celle du catalogue. Sans clé, seule une compilation de débogage accepte un catalogue non signé.
+
+`tools/catalog.py` fabrique, contrôle et signe le catalogue (`python tools/catalog.py --help`). `check --fetch` télécharge chaque adresse et compare avec le catalogue : c'est le contrôle à faire avant de publier. La clé privée ne va dans aucun dépôt ; la clé publique se range dans `catalog-key.pub` à la racine, que `build-apk.ps1` lit.
 
 ## D'où vient le code
 
@@ -39,9 +55,8 @@ Tous sont sous GPL-3.0. Le suivi de l'amont est dans [`Android/Launcher/UPSTREAM
 Ce que Supernova change par rapport au lanceur de TOH-Shell :
 
 - nom, identifiant d'application (`io.github.dederlys.supernova`), icône et bannière (dessinées par `tools/branding/make_art.py`) ;
-- mod embarqué : Projet Mogus à la place de TOH-Shell ;
-- bibliothèques communes (`assets/libs/`) installées à côté du mod ;
-- moteur Unity complet : le `libunity.so` du jeu Android n'a plus les fonctions que le jeu n'appelle pas (`AssetBundle.LoadAsset`, entre autres), dont Reactor, MiraAPI et les mods ont besoin. Comme FusionCore d'origine, le lanceur télécharge au premier lancement le `libunity.so` complet publié par [FusionCore.UnityDependencies](https://github.com/All-Of-Us-Mods/FusionCore.UnityDependencies) ; il ne le charge que si son empreinte SHA-256 est celle inscrite dans `fusionApp/build.gradle.kts` (`tools/LibUnityDownloader.java`, `jni/fusion/src/hooking/libunity.cpp`) ;
+- aucun mod dans l'APK : Projet Mogus, ses versions, ses éditions et les bibliothèques qu'il exige viennent du catalogue (`mods/ModCatalog.java`, `mods/ModStore.java`) ;
+- moteur Unity complet : le `libunity.so` du jeu Android n'a plus les fonctions que le jeu n'appelle pas (`AssetBundle.LoadAsset`, entre autres), dont Reactor, MiraAPI et les mods ont besoin. L'APK embarque le `libunity.so` complet publié par [FusionCore.UnityDependencies](https://github.com/All-Of-Us-Mods/FusionCore.UnityDependencies), que FusionCore d'origine téléchargeait au premier lancement ; la compilation ne l'accepte que si son empreinte SHA-256 est celle inscrite dans `fusionApp/build.gradle.kts` (`jni/fusion/src/hooking/libunity.cpp`) ;
 - connexion Google transmise au jeu par le plugin `plugins/SupernovaAuth`, et page du compte Among Us acceptée aussi depuis le menu Partager du navigateur (`GoogleAuthShareActivity`) ;
 - méthodes du jeu appelées sans instance : sur Android, le jeu n'envoie pas l'objet à une méthode qui ne s'en sert pas, et un patch Harmony posé dessus empêchait alors la méthode d'origine de tourner (connexion refusée, réunion qui ne rend pas la main). `tools/InteropNullThisPatch` corrige la bibliothèque `Il2CppInterop.HarmonySupport` embarquée ;
 - recherche de mise à jour du lanceur désactivée tant qu'aucun dépôt de versions n'est indiqué (`-PlauncherUpdateRepo=propriétaire/nom`) ;
