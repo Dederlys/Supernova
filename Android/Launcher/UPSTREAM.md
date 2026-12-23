@@ -34,12 +34,24 @@ git subtree pull --prefix=Android/Launcher https://github.com/All-Of-Us-Mods/Fus
 
 ## Complete libunity (Supernova)
 
-Upstream downloads a complete `libunity.so` for the game's Unity version and loads it instead of the
-game's own, whose unused engine code (and internal calls such as `AssetBundle.LoadAsset`) is removed.
-The TOH-Shell launcher dropped that; Supernova brings it back from upstream `e3aa9b4`
-(`tools/LibUnityDownloader.java`, `jni/fusion/src/hooking/libunity.cpp`, `FusionConfig.useOriginalLibUnity`)
-with two changes: a download is only accepted when its SHA-256 matches `unityLibSha256` /
-`unitySymSha256` in `fusionApp/build.gradle.kts`, and every failure falls back to the game's library.
+Upstream downloads a complete `libunity.so` for the game's Unity version at first launch and loads it
+instead of the game's own, whose unused engine code (and internal calls such as
+`AssetBundle.LoadAsset`) is removed. The TOH-Shell launcher dropped that. Supernova brings the
+loading back from upstream `e3aa9b4` (`jni/fusion/src/hooking/libunity.cpp`,
+`FusionConfig.useOriginalLibUnity`) and ships the library in the APK instead of downloading it on
+the device: the `fetchUnityEngine` task of `fusionApp/build.gradle.kts` downloads `libunity.so` and
+`libunity.sym.so` once into the Gradle user home, accepts them only when their SHA-256 match
+`unityLibSha256` / `unitySymSha256`, and packages them under `lib/arm64-v8a/`. At run time every
+failure falls back to the game's library.
+
+## Mod catalog (Supernova)
+
+The TOH-Shell launcher carries its mod in the APK and merges a bundled catalog with a fetched one.
+Supernova carries no mod: `mods/ModCatalog.java` reads a signed catalog (schema 2) whose entries are
+mods or support libraries, each with its versions, and whose versions can have editions;
+`mods/ModStore.java` resolves the player's choice to a set of files, keeps the downloads and puts
+exactly that set into BepInEx/plugins. `tools/catalog.py` writes and signs the catalog.
+`tools/PluginInstaller.java` only installs the launcher's own plugin from `assets/libs/`.
 
 ## Game methods called without an instance (Supernova)
 

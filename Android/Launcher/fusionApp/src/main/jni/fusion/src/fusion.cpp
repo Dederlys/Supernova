@@ -33,14 +33,14 @@ static bool execute_fusion_config(const FusionConfig &config)
     fs::path codeCache(config.codeCacheDirectory);
 
     fs::path libIl2Cpp = gameLibsPath / "libil2cpp.so";
-    // Supernova: the complete libunity downloaded by the launcher replaces the game's own, which
-    // lacks the internal calls mods need. try_hook_libunity falls back to the game's library when
-    // the complete one cannot be loaded or patched.
+    // Supernova: the complete libunity shipped in the launcher's APK replaces the game's own,
+    // which lacks the internal calls mods need. try_hook_libunity falls back to the game's library
+    // when the complete one cannot be loaded or patched.
     std::string gameLibUnityPath = (gameLibsPath / "libunity.so").string();
     std::string libUnityPath = gameLibUnityPath;
     if (!config.useOriginalLibUnity)
     {
-        libUnityPath = (codeCache / "libunity.so").string();
+        libUnityPath = (fs::path(config.appLibraryDirectory) / "libunity.so").string();
         try_hook_libunity(libUnityPath, gameLibUnityPath);
     }
     log_format(LogLevel::INFO, TAG, "libunity: {}", libUnityPath);

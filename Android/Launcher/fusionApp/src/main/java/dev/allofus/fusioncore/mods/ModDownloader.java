@@ -14,8 +14,9 @@ import java.util.Locale;
 import java.util.concurrent.atomic.AtomicBoolean;
 
 /**
- * Downloads one mod into its store directory. The bytes are hashed while they arrive and
- * the file only takes its final name after size and sha256 both match the catalog.
+ * Downloads one file of a plan (a mod or a support library) into its place in the store. The
+ * bytes are hashed while they arrive and the file only takes its final name after size and
+ * sha256 both match the catalog.
  */
 public final class ModDownloader {
     private static final String TAG = "ModDownloader";
@@ -42,19 +43,20 @@ public final class ModDownloader {
     private ModDownloader() {
     }
 
-    public static void download(File modsRoot, ModCatalog.Entry entry, Progress progress, AtomicBoolean cancel) throws Failure {
-        if (!entry.downloadable()) {
-            throw new Failure(Reason.CHECK, entry.id + " has no download in the catalog");
-        }
-        File dir = new File(modsRoot, entry.id);
+    public static void download(File modsRoot, ModStore.Artifact artifact, Progress progress, AtomicBoolean cancel) throws Failure {
+        final String label = artifact.entry.id + " " + artifact.release.version;
+        final String url = artifact.build.url;
+        final String wantedSha = artifact.build.sha256;
+        final long wantedSize = artifact.build.size;
+        File target = artifact.stored(modsRoot);
+        File dir = target.getParentFile();
         if (!dir.isDirectory() && !dir.mkdirs()) {
             throw new Failure(Reason.SPACE, "Cannot create " + dir);
         }
-        if (entry.size > 0 && dir.getUsableSpace() < entry.size + SPACE_MARGIN) {
-            throw new Failure(Reason.SPACE, "Not enough space for " + entry.size + " bytes");
+        if (wantedSize > 0 && dir.getUsableSpace() < wantedSize + SPACE_MARGIN) {
+            throw new Failure(Reason.SPACE, "Not enough space for " + wantedSize + " bytes");
         }
-        File temp = new File(dir, entry.file + ".part");
-        File target = new File(dir, entry.file);
+        File temp = new File(dir, target.getName() + ".part");
         MessageDigest digest;
         try {
             digest = MessageDigest.getInstance("SHA-256");
@@ -64,13 +66,13 @@ public final class ModDownloader {
         long done = 0;
         HttpURLConnection conn = null;
         try {
-            conn = open(entry.url);
+            conn = open(url);
             long total = conn.getContentLengthLong();
-            if (entry.size > 0) {
-                if (total > 0 && total != entry.size) {
-                    throw new Failure(Reason.CHECK, "Server sends " + total + " bytes, catalog says " + entry.size);
+            if (wantedSize > 0) {
+                if (total > 0 && total != wantedSize) {
+                    throw new Failure(Reason.CHECK, "Server sends " + total + " bytes, catalog says " + wantedSize);
                 }
-                total = entry.size;
+                total = wantedSize;
             }
             try (InputStream in = conn.getInputStream(); FileOutputStream out = new FileOutputStream(temp)) {
                 byte[] buffer = new byte[128 * 1024];
@@ -83,7 +85,7 @@ public final class ModDownloader {
                     out.write(buffer, 0, read);
                     digest.update(buffer, 0, read);
                     done += read;
-                    if (entry.size > 0 && done > entry.size) {
+                    if (wantedSize > 0 && done > wantedSize) {
                         throw new Failure(Reason.CHECK, "More bytes than the catalog says");
                     }
                     if (progress != null && done - lastReport >= 256 * 1024) {
@@ -96,18 +98,21 @@ public final class ModDownloader {
             if (progress != null) {
                 progress.onProgress(done, total);
             }
-            if (entry.size > 0 && done != entry.size) {
-                throw new Failure(Reason.CHECK, "Got " + done + " bytes, catalog says " + entry.size);
+            if (wantedSize > 0 && done != wantedSize) {
+                throw new Failure(Reason.CHECK, "Got " + done + " bytes, catalog says " + wantedSize);
             }
             String sha = hex(digest.digest());
-            if (!sha.equals(entry.sha256)) {
-                throw new Failure(Reason.CHECK, "sha256 " + sha + " does not match the catalog " + entry.sha256);
+            if (!sha.equals(wantedSha)) {
+                throw new Failure(Reason.CHECK, "sha256 " + sha + " does not match the catalog " + wantedSha);
+            }
+            if (target.exists() && !target.delete()) {
+                throw new Failure(Reason.SPACE, "Cannot replace " + target);
             }
             if (!temp.renameTo(target)) {
                 throw new Failure(Reason.SPACE, "Cannot move the download into place");
             }
-            ModStore.recordDownload(modsRoot, entry, done);
-            Log.i(TAG, "Downloaded " + entry.id + " " + entry.version + " (" + done + " bytes)");
+            ModStore.recordDownload(modsRoot, artifact, done);
+            Log.i(TAG, "Downloaded " + label + " (" + done + " bytes)");
         } catch (IOException e) {
             throw new Failure(Reason.NETWORK, e.toString());
         } finally {

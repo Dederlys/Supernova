@@ -46,5 +46,6 @@ git apply <path to>\reactor-android.patch
 dotnet build Reactor\Reactor.csproj -c Release
 ```
 
-Copy `Reactor\bin\Release\net6.0\Reactor.dll` to `build\reactor\Reactor.dll` at the root of this
-repository; `tools\build-apk.ps1` then bundles it instead of the NuGet build.
+The resulting `Reactor\bin\Release\net6.0\Reactor.dll` is what the catalog offers as the support
+entry `reactor` (`tools\catalog.py add`), under a version that names the patch, such as
+`2.5.1-ci.435-supernova.2`. The APK does not carry it.

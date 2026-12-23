@@ -25,7 +25,7 @@ class FusionConfig(
     @JvmField var unityDataDirectory: String,
     /** The Unity version of the game. */
     @JvmField var unityVersion: String,
-    /** Whether to use the original libunity.so from the game or the complete one in the code cache. */
+    /** Whether to use the original libunity.so from the game or the complete one shipped in the launcher. */
     @JvmField var useOriginalLibUnity: Boolean,
     /** Variables to encode in the FUSION_VARIABLES environment variable. */
     @JvmField var fusionVariables: Array<String>,

@@ -16,10 +16,12 @@ import java.nio.charset.StandardCharsets;
 import java.util.Properties;
 
 /**
- * Installs the plugin DLL bundled in the APK into the BepInEx plugins directory.
+ * Installs the launcher's own plugins, bundled in the APK, into the BepInEx plugins directory.
+ * Mods and the libraries they require are not in the APK: they come from the catalog (see
+ * {@code mods/ModStore}).
  *
- * The APK carries {@code assets/plugins/<name>.dll} together with
- * {@code assets/plugins/<name>.dll.properties} (version, sha256, size) written by the C# build.
+ * The APK carries {@code assets/libs/<name>.dll} together with
+ * {@code assets/libs/<name>.dll.properties} (version, sha256, size) written by the build.
  * The launcher records the identity it last installed in a marker file next to the BepInEx
  * directory and only rewrites the DLL when the bundled identity differs from that marker or
  * the DLL is missing. The DLL itself is never hashed on the device, so a build pushed by hand
@@ -27,8 +29,7 @@ import java.util.Properties;
  */
 public final class PluginInstaller {
     private static final String TAG = "PluginInstaller";
-    private static final String ASSET_DIR = "plugins";
-    /** Libraries that mods depend on (Reactor, MiraAPI...), bundled next to the mods. */
+    /** Plugins that belong to the launcher itself (SupernovaAuth). */
     private static final String LIBS_ASSET_DIR = "libs";
     private static final String PROPERTIES_SUFFIX = ".properties";
     private static final String MARKER_SUFFIX = ".installed.properties";
@@ -40,41 +41,9 @@ public final class PluginInstaller {
     }
 
     /**
-     * Installs every bundled plugin whose identity differs from the installed marker.
-     *
-     * @param context   any context of the launcher package
-     * @param bepInExDir the BepInEx root on external storage (plugins/ is created beneath it)
-     * @return true when every bundled plugin is present and matches its marker afterwards
-     */
-    public static boolean installBundledPlugins(Context context, File bepInExDir) {
-        AssetManager assets = context.getAssets();
-        String[] entries;
-        try {
-            entries = assets.list(ASSET_DIR);
-        } catch (IOException e) {
-            Log.w(TAG, "Failed to list bundled plugins", e);
-            return false;
-        }
-        if (entries == null || entries.length == 0) {
-            Log.i(TAG, "No bundled plugins in this build");
-            return true;
-        }
-
-        boolean allOk = true;
-        for (String entry : entries) {
-            // The managed plugin (its native part is embedded in the DLL and extracted by the plugin)
-            if (!entry.endsWith(".dll")) {
-                continue;
-            }
-            allOk &= installOne(assets, bepInExDir, ASSET_DIR, entry);
-        }
-        return allOk;
-    }
-
-    /**
-     * Supernova: installs the libraries bundled in {@code assets/libs/} into BepInEx/plugins.
-     * They belong to no catalog entry, so the mod store leaves them alone and every mod finds
-     * them loaded. Same identity check as for a bundled plugin.
+     * Supernova: installs the plugins bundled in {@code assets/libs/} into BepInEx/plugins.
+     * They belong to no catalog entry, so the mod store leaves them alone. A file is rewritten
+     * only when the bundled identity differs from the marker or the DLL is missing.
      *
      * @return true when every bundled library is present and matches its marker afterwards
      */
@@ -99,30 +68,6 @@ public final class PluginInstaller {
             allOk &= installOne(assets, bepInExDir, LIBS_ASSET_DIR, entry);
         }
         return allOk;
-    }
-
-    /** Version of the bundled mod as written by the C# build, or null when this build carries none. */
-    public static String bundledVersion(Context context) {
-        AssetManager assets = context.getAssets();
-        String[] entries;
-        try {
-            entries = assets.list(ASSET_DIR);
-        } catch (IOException e) {
-            return null;
-        }
-        if (entries == null) {
-            return null;
-        }
-        for (String entry : entries) {
-            if (!entry.endsWith(".dll")) {
-                continue;
-            }
-            Properties bundled = readAssetProperties(assets, ASSET_DIR + "/" + entry + PROPERTIES_SUFFIX);
-            if (bundled != null && bundled.getProperty(KEY_VERSION) != null) {
-                return bundled.getProperty(KEY_VERSION);
-            }
-        }
-        return null;
     }
 
     private static boolean installOne(AssetManager assets, File bepInExDir, String assetDir, String dllName) {

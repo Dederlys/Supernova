@@ -69,11 +69,7 @@
     <string name="home_launch_sign_in_google">Google にログインすると公式サーバーで遊べます。ログインしなくても起動はできます。</string>
     <string name="home_mods_header">遊ぶ MOD</string>
     <string name="home_launch_title_mod">プレイ</string>
-    <string name="home_launch_need_mod">先に MOD をダウンロードしてください。</string>
     <string name="mod_status_installed">v%1$s</string>
-    <string name="mod_status_bundled">v%1$s (同梱)</string>
-    <string name="mod_status_update">v%1$s・v%2$s に更新できます</string>
-    <string name="mod_status_not_downloaded">未ダウンロード (%1$s)</string>
     <string name="mod_status_unavailable">まだ配布していません</string>
     <string name="mod_status_launcher_too_old">ランチャーの更新が必要です</string>
     <string name="mod_status_downloading">ダウンロード中… %1$d%%</string>

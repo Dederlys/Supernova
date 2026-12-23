@@ -1,6 +1,5 @@
 package dev.allofus.fusioncore.mods;
 
-import android.content.Context;
 import android.util.Base64;
 import android.util.Log;
 
@@ -23,6 +22,7 @@ import java.security.Signature;
 import java.security.spec.X509EncodedKeySpec;
 import java.util.ArrayList;
 import java.util.Collections;
+import java.util.Iterator;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
@@ -32,65 +32,147 @@ import java.util.regex.Pattern;
 import dev.allofus.fusioncore.BuildConfig;
 
 /**
- * The list of mods the launcher offers.
+ * The list of mods the launcher offers, fetched from {@link #catalogUrl(File)} and kept on disk,
+ * so the list still shows its last state offline. The APK carries no mod and no catalog.
  *
- * Two sources are merged by mod id: {@code assets/mods/catalog.json} shipped in the APK (names
- * and file names of the known mods, no download location) and the catalog fetched from
- * {@link #catalogUrl(Context)} (version, download URL, sha256, size). The fetched catalog is
- * kept on disk, so the list still shows its last state offline.
+ * <pre>
+ * { "schema": 2, "minLauncher": 5, "launcherUrl": "https://...",
+ *   "entries": [
+ *     { "id": "miraapi", "type": "support", "name": "MiraAPI", "file": "MiraAPI.dll",
+ *       "versions": [ { "version": "0.6.1", "url": "https://...", "sha256": "...", "size": 1 } ] },
+ *     { "id": "projetmogus", "type": "mod", "name": "Projet Mogus", "file": "ProjetMogus.dll",
+ *       "summary": { "fr": "...", "en": "..." },
+ *       "versions": [ { "version": "0.1.13", "minLauncher": 5,
+ *           "requires": { "miraapi": "0.6.1" },
+ *           "editions": [ { "id": "og", "name": "OG", "url": "https://...", "sha256": "...", "size": 1 } ] } ] } ] }
+ * </pre>
+ *
+ * An entry of type {@code mod} is what the player picks; an entry of type {@code support} is
+ * never offered and is installed because a mod version requires it, at exactly the version that
+ * mod version names. A version is either one file (url, sha256, size) or one file per edition:
+ * editions are builds of the same mod version that play together and differ in what they carry.
  *
  * A fetched catalog is accepted only with a valid signature ({@code <url>.sig}, base64 of an
  * ECDSA P-256 / SHA-256 signature over the exact bytes) made with the key baked into the build.
- * A build without a key accepts unsigned catalogs only when it is a debug build, so a release
- * built before a key exists simply works from the bundled catalog.
+ * A build without a key accepts unsigned catalogs only when it is a debug build.
  */
 public final class ModCatalog {
     private static final String TAG = "ModCatalog";
-    private static final String BUNDLED_ASSET = "mods/catalog.json";
     private static final String CACHE_FILE = "catalog.json";
     private static final String CACHE_SIG_FILE = "catalog.json.sig";
     /** Debug builds read a catalog URL from this file (under the mods directory) when present. */
     private static final String URL_OVERRIDE_FILE = "catalog-url.txt";
-    private static final int MAX_CATALOG_BYTES = 256 * 1024;
+    private static final int SCHEMA = 2;
+    private static final int MAX_CATALOG_BYTES = 1024 * 1024;
     private static final int TIMEOUT_MS = 8000;
 
     private static final Pattern ID = Pattern.compile("[a-z0-9][a-z0-9_-]{0,31}");
     private static final Pattern FILE = Pattern.compile("[A-Za-z0-9][A-Za-z0-9_.-]{0,63}\\.dll");
+    /** A version also names a directory of the store, so it starts with a letter or a digit. */
+    private static final Pattern VERSION = Pattern.compile("[0-9A-Za-z][0-9A-Za-z.+_-]{0,47}");
     private static final Pattern SHA256 = Pattern.compile("[0-9a-f]{64}");
 
-    /** One mod as the launcher shows it. Fields missing from both sources are null / 0. */
-    public static final class Entry {
-        public final String id;
-        public final String name;
-        public final String file;
-        public final Map<String, String> summary;
-        public final String version;
+    /** One downloadable file: a version of an entry, in one edition when the version has several. */
+    public static final class Build {
+        /** Null when the version has a single file. */
+        public final String edition;
+        public final String editionName;
         public final String url;
         public final String sha256;
         public final long size;
-        /** Lowest launcher versionCode that can run this build of the mod. */
-        public final int minLauncher;
 
-        Entry(String id, String name, String file, Map<String, String> summary, String version,
-              String url, String sha256, long size, int minLauncher) {
-            this.id = id;
-            this.name = name;
-            this.file = file;
-            this.summary = summary;
-            this.version = version;
+        Build(String edition, String editionName, String url, String sha256, long size) {
+            this.edition = edition;
+            this.editionName = editionName;
             this.url = url;
             this.sha256 = sha256;
             this.size = size;
-            this.minLauncher = minLauncher;
         }
 
-        /** True when the catalog says where to get this mod and how to check it. */
-        public boolean downloadable() {
-            return url != null && sha256 != null;
+        public String editionLabel() {
+            return editionName != null ? editionName : edition;
+        }
+    }
+
+    /** One version of an entry, with what it requires. */
+    public static final class Release {
+        public final String version;
+        /** Lowest launcher versionCode that can run this version. */
+        public final int minLauncher;
+        /** Support entry id to the exact version this version needs. */
+        public final Map<String, String> requires;
+        public final List<Build> builds;
+
+        Release(String version, int minLauncher, Map<String, String> requires, List<Build> builds) {
+            this.version = version;
+            this.minLauncher = minLauncher;
+            this.requires = Collections.unmodifiableMap(requires);
+            this.builds = Collections.unmodifiableList(builds);
         }
 
         public boolean launcherTooOld() {
             return minLauncher > BuildConfig.VERSION_CODE;
+        }
+
+        public boolean hasEditions() {
+            return builds.get(0).edition != null;
+        }
+
+        /** The build of that edition, or the first one when this version does not have it. */
+        public Build build(String edition) {
+            if (edition != null) {
+                for (Build b : builds) {
+                    if (edition.equals(b.edition)) {
+                        return b;
+                    }
+                }
+            }
+            return builds.get(0);
+        }
+    }
+
+    /** One mod or support library, with its versions from the newest to the oldest. */
+    public static final class Entry {
+        public final String id;
+        /** True for an entry the player never picks (Reactor, MiraAPI...). */
+        public final boolean support;
+        public final String name;
+        public final String file;
+        public final Map<String, String> summary;
+        public final List<Release> releases;
+
+        Entry(String id, boolean support, String name, String file, Map<String, String> summary, List<Release> releases) {
+            this.id = id;
+            this.support = support;
+            this.name = name;
+            this.file = file;
+            this.summary = summary;
+            this.releases = Collections.unmodifiableList(releases);
+        }
+
+        public String displayName() {
+            return name != null ? name : id;
+        }
+
+        /** The newest version this launcher can run, or null. */
+        public Release latest() {
+            for (Release r : releases) {
+                if (!r.launcherTooOld()) {
+                    return r;
+                }
+            }
+            return null;
+        }
+
+        public Release release(String version) {
+            if (version != null) {
+                for (Release r : releases) {
+                    if (r.version.equals(version)) {
+                        return r;
+                    }
+                }
+            }
+            return null;
         }
 
         public String summaryFor(Locale locale) {
@@ -106,24 +188,41 @@ public final class ModCatalog {
             }
             return s;
         }
-
-        Entry overlay(Entry remote) {
-            return new Entry(id,
-                    remote.name != null ? remote.name : name,
-                    remote.file != null ? remote.file : file,
-                    remote.summary.isEmpty() ? summary : remote.summary,
-                    remote.version, remote.url, remote.sha256, remote.size, remote.minLauncher);
-        }
     }
 
     private final List<Entry> entries;
+    /** Lowest launcher versionCode the catalog still lets play; 0 when it sets none. */
+    public final int minLauncher;
+    /** Where a newer launcher is found, or null. */
+    public final String launcherUrl;
 
-    private ModCatalog(List<Entry> entries) {
+    private ModCatalog(List<Entry> entries, int minLauncher, String launcherUrl) {
         this.entries = Collections.unmodifiableList(entries);
+        this.minLauncher = minLauncher;
+        this.launcherUrl = launcherUrl;
+    }
+
+    static ModCatalog empty() {
+        return new ModCatalog(new ArrayList<>(), 0, null);
     }
 
     public List<Entry> entries() {
         return entries;
+    }
+
+    /** The entries the player can pick, in catalog order. */
+    public List<Entry> mods() {
+        List<Entry> mods = new ArrayList<>();
+        for (Entry e : entries) {
+            if (!e.support) {
+                mods.add(e);
+            }
+        }
+        return mods;
+    }
+
+    public boolean isEmpty() {
+        return entries.isEmpty();
     }
 
     public Entry find(String id) {
@@ -135,49 +234,27 @@ public final class ModCatalog {
         return null;
     }
 
-    public Entry findByFile(String file) {
-        for (Entry e : entries) {
-            if (file.equals(e.file)) {
-                return e;
-            }
-        }
-        return null;
+    /** True when the catalog says this launcher is too old to be used at all. */
+    public boolean launcherTooOld() {
+        return minLauncher > BuildConfig.VERSION_CODE;
     }
 
-    /** The bundled catalog merged with the last fetched one. Never null; may be empty. */
-    public static ModCatalog load(Context context, File modsRoot) {
-        Map<String, Entry> merged = new LinkedHashMap<>();
-        try (InputStream in = context.getAssets().open(BUNDLED_ASSET)) {
-            for (Entry e : parse(readAll(in, MAX_CATALOG_BYTES), false)) {
-                merged.put(e.id, e);
-            }
-        } catch (IOException | JSONException e) {
-            Log.e(TAG, "Bundled catalog unreadable", e);
-        }
+    /** The last fetched catalog, or an empty one when none is stored or it no longer verifies. */
+    public static ModCatalog load(File modsRoot) {
         File cache = new File(modsRoot, CACHE_FILE);
         if (cache.isFile()) {
             try {
                 byte[] bytes = readFile(cache);
                 byte[] sig = readSignature(new File(modsRoot, CACHE_SIG_FILE));
                 if (accepts(bytes, sig)) {
-                    for (Entry remote : parse(bytes, true)) {
-                        Entry known = merged.get(remote.id);
-                        merged.put(remote.id, known != null ? known.overlay(remote) : remote);
-                    }
-                } else {
-                    Log.w(TAG, "Cached catalog no longer verifies; ignoring it");
+                    return parse(bytes);
                 }
+                Log.w(TAG, "Stored catalog no longer verifies; ignoring it");
             } catch (IOException | JSONException e) {
-                Log.w(TAG, "Cached catalog unreadable; ignoring it", e);
+                Log.w(TAG, "Stored catalog unreadable; ignoring it", e);
             }
         }
-        List<Entry> list = new ArrayList<>();
-        for (Entry e : merged.values()) {
-            if (e.file != null) {
-                list.add(e);
-            }
-        }
-        return new ModCatalog(list);
+        return empty();
     }
 
     /** Where the catalog is fetched from, or null when this build has none. */
@@ -220,7 +297,7 @@ public final class ModCatalog {
                 Log.w(TAG, "Fetched catalog rejected: signature missing or invalid");
                 return false;
             }
-            parse(bytes, true);
+            parse(bytes);
             File cache = new File(modsRoot, CACHE_FILE);
             if (cache.isFile() && java.util.Arrays.equals(readFile(cache), bytes)) {
                 return false;
@@ -264,53 +341,134 @@ public final class ModCatalog {
         }
     }
 
-    private static List<Entry> parse(byte[] bytes, boolean remote) throws JSONException {
+    /** Reads a catalog. Anything unusable in it is left out; a wrong schema is refused whole. */
+    static ModCatalog parse(byte[] bytes) throws JSONException {
         JSONObject root = new JSONObject(new String(bytes, StandardCharsets.UTF_8));
-        JSONArray mods = root.getJSONArray("mods");
-        List<Entry> list = new ArrayList<>();
-        for (int i = 0; i < mods.length(); i++) {
-            JSONObject o = mods.getJSONObject(i);
-            String id = o.optString("id", "");
-            if (!ID.matcher(id).matches()) {
-                Log.w(TAG, "Skipping catalog entry with a bad id: " + id);
-                continue;
-            }
-            String file = o.has("file") ? o.getString("file") : null;
-            if (file != null && !FILE.matcher(file).matches()) {
-                Log.w(TAG, "Skipping " + id + ": bad file name " + file);
-                continue;
-            }
-            Map<String, String> summary = new LinkedHashMap<>();
-            JSONObject s = o.optJSONObject("summary");
-            if (s != null) {
-                for (java.util.Iterator<String> it = s.keys(); it.hasNext(); ) {
-                    String lang = it.next();
-                    summary.put(lang, s.getString(lang));
-                }
-            }
-            String version = null;
-            String url = null;
-            String sha = null;
-            long size = 0;
-            int minLauncher = 0;
-            if (remote) {
-                version = o.optString("version", null);
-                url = o.optString("url", null);
-                sha = o.optString("sha256", "").toLowerCase(Locale.ROOT);
-                size = o.optLong("size", 0);
-                minLauncher = o.optInt("minLauncher", 0);
-                if (version == null || url == null || !SHA256.matcher(sha).matches() || !allowedUrl(url)) {
-                    Log.w(TAG, "Catalog entry " + id + " has no usable download; listed without one");
-                    version = null;
-                    url = null;
-                    sha = null;
-                    size = 0;
-                }
-            }
-            list.add(new Entry(id, o.has("name") ? o.getString("name") : null, file, summary,
-                    version, url, sha, size, minLauncher));
+        int schema = root.optInt("schema", 0);
+        if (schema != SCHEMA) {
+            throw new JSONException("Catalog schema " + schema + ", this launcher reads " + SCHEMA);
         }
-        return list;
+        JSONArray array = root.getJSONArray("entries");
+        List<Entry> list = new ArrayList<>();
+        for (int i = 0; i < array.length(); i++) {
+            Entry entry = parseEntry(array.getJSONObject(i));
+            if (entry != null && find(list, entry.id) == null) {
+                list.add(entry);
+            }
+        }
+        String launcherUrl = root.optString("launcherUrl", "");
+        return new ModCatalog(list, root.optInt("minLauncher", 0),
+                launcherUrl.isEmpty() || !allowedUrl(launcherUrl) ? null : launcherUrl);
+    }
+
+    private static Entry find(List<Entry> list, String id) {
+        for (Entry e : list) {
+            if (e.id.equals(id)) {
+                return e;
+            }
+        }
+        return null;
+    }
+
+    private static Entry parseEntry(JSONObject o) throws JSONException {
+        String id = o.optString("id", "");
+        if (!ID.matcher(id).matches()) {
+            Log.w(TAG, "Skipping catalog entry with a bad id: " + id);
+            return null;
+        }
+        String file = o.optString("file", "");
+        if (!FILE.matcher(file).matches()) {
+            Log.w(TAG, "Skipping " + id + ": bad file name " + file);
+            return null;
+        }
+        String type = o.optString("type", "mod");
+        if (!type.equals("mod") && !type.equals("support")) {
+            Log.w(TAG, "Skipping " + id + ": unknown type " + type);
+            return null;
+        }
+        Map<String, String> summary = new LinkedHashMap<>();
+        JSONObject s = o.optJSONObject("summary");
+        if (s != null) {
+            for (Iterator<String> it = s.keys(); it.hasNext(); ) {
+                String lang = it.next();
+                summary.put(lang, s.getString(lang));
+            }
+        }
+        List<Release> releases = new ArrayList<>();
+        JSONArray versions = o.optJSONArray("versions");
+        for (int i = 0; versions != null && i < versions.length(); i++) {
+            Release release = parseRelease(id, versions.getJSONObject(i));
+            if (release == null) {
+                continue;
+            }
+            boolean known = false;
+            for (Release r : releases) {
+                known |= r.version.equals(release.version);
+            }
+            if (!known) {
+                releases.add(release);
+            }
+        }
+        releases.sort((a, b) -> Versions.compare(b.version, a.version));
+        String name = o.optString("name", "");
+        return new Entry(id, type.equals("support"), name.isEmpty() ? null : name, file, summary, releases);
+    }
+
+    private static Release parseRelease(String id, JSONObject o) throws JSONException {
+        String version = o.optString("version", "");
+        if (!VERSION.matcher(version).matches()) {
+            Log.w(TAG, "Skipping a version of " + id + " with a bad number: " + version);
+            return null;
+        }
+        Map<String, String> requires = new LinkedHashMap<>();
+        JSONObject r = o.optJSONObject("requires");
+        if (r != null) {
+            for (Iterator<String> it = r.keys(); it.hasNext(); ) {
+                String dependency = it.next();
+                String wanted = r.getString(dependency);
+                if (!ID.matcher(dependency).matches() || !VERSION.matcher(wanted).matches()) {
+                    Log.w(TAG, "Skipping " + id + " " + version + ": bad requirement " + dependency);
+                    return null;
+                }
+                requires.put(dependency, wanted);
+            }
+        }
+        List<Build> builds = new ArrayList<>();
+        JSONArray editions = o.optJSONArray("editions");
+        if (editions != null) {
+            for (int i = 0; i < editions.length(); i++) {
+                JSONObject e = editions.getJSONObject(i);
+                String edition = e.optString("id", "");
+                if (!ID.matcher(edition).matches()) {
+                    Log.w(TAG, "Skipping an edition of " + id + " " + version + " with a bad id: " + edition);
+                    continue;
+                }
+                String editionName = e.optString("name", "");
+                Build build = parseBuild(e, edition, editionName.isEmpty() ? null : editionName);
+                if (build != null) {
+                    builds.add(build);
+                }
+            }
+        } else {
+            Build build = parseBuild(o, null, null);
+            if (build != null) {
+                builds.add(build);
+            }
+        }
+        if (builds.isEmpty()) {
+            Log.w(TAG, id + " " + version + " has no usable download; left out");
+            return null;
+        }
+        return new Release(version, o.optInt("minLauncher", 0), requires, builds);
+    }
+
+    private static Build parseBuild(JSONObject o, String edition, String editionName) {
+        String url = o.optString("url", "");
+        String sha = o.optString("sha256", "").toLowerCase(Locale.ROOT);
+        if (url.isEmpty() || !allowedUrl(url) || !SHA256.matcher(sha).matches()) {
+            return null;
+        }
+        return new Build(edition, editionName, url, sha, Math.max(0, o.optLong("size", 0)));
     }
 
     /** Downloads go over https; plain http is only for a debug build talking to a local server. */

@@ -1,0 +1,76 @@
+{
+  "schema": 2,
+  "minLauncher": 5,
+  "launcherUrl": "https://example.invalid/supernova",
+  "entries": [
+    {
+      "id": "reactor",
+      "type": "support",
+      "name": "Reactor",
+      "file": "Reactor.dll",
+      "versions": [
+        {
+          "version": "2.5.1-ci.435-supernova.2",
+          "url": "https://example.invalid/Reactor.dll",
+          "sha256": "827f09bee92a2bac4fc4e83d7e7a2e6e0d069c55c74cba252f9bb906fb0988b8",
+          "size": 15
+        }
+      ]
+    },
+    {
+      "id": "miraapi",
+      "type": "support",
+      "name": "MiraAPI",
+      "file": "MiraAPI.dll",
+      "versions": [
+        {
+          "version": "0.6.2",
+          "url": "https://example.invalid/MiraAPI-0.6.2.dll",
+          "sha256": "f8adde757fac04d9be9ecfcd94169d46d5927a09e303497eb186656d1f3add1e",
+          "size": 15
+        },
+        {
+          "version": "0.6.1",
+          "url": "https://example.invalid/MiraAPI-0.6.1.dll",
+          "sha256": "0af3eb45c6b1493c19cf5ac7084ec3ef0d874b3bfc23c5267981f622d5408801",
+          "size": 15
+        }
+      ]
+    },
+    {
+      "id": "projetmogus",
+      "type": "mod",
+      "name": "Projet Mogus",
+      "file": "ProjetMogus.dll",
+      "summary": {
+        "fr": "Mod Among Us : nouveaux rôles.",
+        "en": "Among Us mod: new roles."
+      },
+      "versions": [
+        {
+          "version": "0.1.13",
+          "requires": {
+            "reactor": "2.5.1-ci.435-supernova.2",
+            "miraapi": "0.6.1"
+          },
+          "editions": [
+            {
+              "id": "og",
+              "name": "OG",
+              "url": "https://example.invalid/og/ProjetMogus.dll",
+              "sha256": "7b2d7f579a1cbcaf8babb67bc23e6d0aa377dc14235bf162e83cd42d0b016cd4",
+              "size": 13
+            },
+            {
+              "id": "starlight",
+              "name": "Starlight",
+              "url": "https://example.invalid/starlight/ProjetMogus.dll",
+              "sha256": "90c8187cef43acf7862a4030a2023b384e89223154e3c8537058e51b0684229a",
+              "size": 13
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

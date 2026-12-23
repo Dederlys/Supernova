@@ -32,7 +32,6 @@ import dev.allofus.fusioncore.tools.FusionConfig;
 import dev.allofus.fusioncore.tools.GameClassLoaderFactory;
 import dev.allofus.fusioncore.tools.GameDataStager;
 import dev.allofus.fusioncore.tools.BootTimeline;
-import dev.allofus.fusioncore.tools.LibUnityDownloader;
 import dev.allofus.fusioncore.tools.LogBundle;
 import dev.allofus.fusioncore.tools.Utilities;
 import dev.allofus.fusioncore.tools.InteropInstaller;
@@ -389,7 +388,7 @@ public class BootstrapActivity extends AppCompatActivity {
             }
         }
 
-        boolean useOriginalLibUnity = !prepareCompleteLibUnity(codeCacheScoped, version);
+        boolean useOriginalLibUnity = !completeLibUnityUsable(appLibDir, codeCacheScoped, version);
         BootTimeline.mark("version");
         setPhaseStatus(getString(R.string.bootstrap_status_extracting_runtime));
 
@@ -409,16 +408,19 @@ public class BootstrapActivity extends AppCompatActivity {
         BootTimeline.mark("interop");
 
         setPhaseStatus(getString(R.string.bootstrap_status_installing_plugin));
-        // plugins/ holds only the mod chosen on the home screen; every other mod waits in mods/.
+        // plugins/ holds the mod chosen on the home screen, in its chosen version and edition, and
+        // the support libraries that version requires; everything else waits in mods/.
         File modsRoot = new File(dataOnSdCard, "mods");
-        ModCatalog catalog = ModCatalog.load(appContext, modsRoot);
-        String selectedMod = ModStore.selected(appContext);
-        if (!ModStore.activate(appContext, modsRoot, bepInExDir, catalog, selectedMod)) {
-            Log.w(TAG, "Could not put " + selectedMod + " into plugins/; the game starts without it");
+        ModCatalog catalog = ModCatalog.load(modsRoot);
+        ModStore.Plan plan = ModStore.plan(appContext, catalog);
+        if (!ModStore.activate(modsRoot, bepInExDir, catalog, plan)) {
+            // The home screen only starts a plan that is downloaded; getting here means the
+            // catalog changed in between. Starting the game without its mod helps nobody.
+            throw new LauncherUpdateRequiredException(getString(R.string.bootstrap_mod_not_ready));
         }
-        // Supernova: the libraries the mods depend on (Reactor, MiraAPI) travel in the APK too.
+        // Supernova: the launcher's own plugin (SupernovaAuth) travels in the APK.
         if (!PluginInstaller.installBundledLibraries(appContext, bepInExDir)) {
-            Log.w(TAG, "Some bundled libraries could not be installed; mods that need them will not load");
+            Log.w(TAG, "Some bundled libraries could not be installed");
         }
         BootTimeline.mark("plugin");
 
@@ -454,57 +456,31 @@ public class BootstrapActivity extends AppCompatActivity {
     }
 
     /**
-     * Supernova: puts the complete Unity engine library in the code cache (see
-     * {@link LibUnityDownloader}). The directory comes first in the game's native library search
-     * order, so when the complete library cannot be had, no copy of it may stay behind: the game
-     * then runs on its own libunity, and mods that load assets fail to start.
+     * Supernova: the complete Unity engine library travels in the APK (lib/arm64-v8a, see
+     * fetchUnityEngine in build.gradle.kts) and is loaded from the launcher's native library
+     * directory. It only fits the Unity version it was built for; for any other the game runs on
+     * its own libunity, and mods that load assets fail to start.
      *
-     * @return true when the complete library is in place
+     * @return true when the complete library can be used for this game
      */
-    private boolean prepareCompleteLibUnity(File codeCacheScoped, String version) {
+    private boolean completeLibUnityUsable(String appLibDir, File codeCacheScoped, String version) {
+        // An earlier Supernova downloaded the library into the code cache, which comes first in
+        // the game's native library search order: no copy may stay behind there.
+        for (String name : new String[]{"libunity.so", "libunity.sym.so", "libunity.cache.properties"}) {
+            File old = new File(codeCacheScoped, name);
+            if (old.exists() && !old.delete()) {
+                Log.w(TAG, "Could not remove " + old);
+            }
+        }
         if (version == null || !version.trim().equals(BuildConfig.BUNDLED_UNITY_VERSION)) {
             Log.e(TAG, "No complete libunity for Unity " + version + "; using the game's own");
-            LibUnityDownloader.discard(codeCacheScoped);
             return false;
         }
-        boolean ready = LibUnityDownloader.ensure(codeCacheScoped, version.trim(), "arm64-v8a",
-                BuildConfig.UNITY_LIB_SHA256, BuildConfig.UNITY_SYM_SHA256, this::setDownloadStatus);
-        if (!ready) {
-            Log.e(TAG, "Complete libunity unavailable; using the game's own. Mods that load assets will not start.");
-            LibUnityDownloader.discard(codeCacheScoped);
-            runOnMainThread(() -> Toast.makeText(this, R.string.bootstrap_libunity_unavailable, Toast.LENGTH_LONG).show());
+        if (!new File(appLibDir, "libunity.so").isFile() || !new File(appLibDir, "libunity.sym.so").isFile()) {
+            Log.e(TAG, "The complete libunity is missing from " + appLibDir + "; using the game's own. Mods that load assets will not start.");
+            return false;
         }
-        return ready;
-    }
-
-    private void setDownloadStatus(long downloadedBytes, long totalBytes) {
-        runOnMainThread(() -> {
-            if (statusView != null) {
-                statusView.setText(getString(R.string.bootstrap_status_downloading_libunity));
-            }
-            if (spinnerProgress != null) {
-                spinnerProgress.setVisibility(View.GONE);
-            }
-            if (downloadProgress != null) {
-                downloadProgress.setVisibility(View.VISIBLE);
-                downloadProgress.setIndeterminate(totalBytes <= 0L);
-                if (totalBytes > 0L) {
-                    downloadProgress.setMax(1000);
-                    downloadProgress.setProgress((int) (downloadedBytes * 1000L / totalBytes));
-                }
-            }
-            if (progressDetailsView != null) {
-                progressDetailsView.setVisibility(View.VISIBLE);
-                progressDetailsView.setText(getString(R.string.bootstrap_download_progress,
-                        totalBytes > 0L ? (int) (downloadedBytes * 100L / totalBytes) : 0,
-                        formatMegabytes(downloadedBytes),
-                        totalBytes > 0L ? formatMegabytes(totalBytes) : "?"));
-            }
-        });
-    }
-
-    private static String formatMegabytes(long bytes) {
-        return String.format(java.util.Locale.ROOT, "%.1f", bytes / (1024.0 * 1024.0));
+        return true;
     }
 
     /**

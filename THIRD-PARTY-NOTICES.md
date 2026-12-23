@@ -153,10 +153,11 @@ THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
 OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 ```
 
-## Mods and libraries bundled by Supernova
+## Plugin bundled by Supernova, mods and libraries it downloads
 
-Bundled as separate files under `assets/plugins/` and `assets/libs/` of the APK; the launcher only
-copies them into BepInEx/plugins.
+SupernovaAuth is bundled under `assets/libs/` of the APK. Reactor, MiraAPI and Projet Mogus are not
+part of the APK: the launcher downloads them from the addresses its catalog gives, checks their
+SHA-256 and copies them into BepInEx/plugins.
 
 - **Reactor** (NuclearPowered) — LGPL-3.0-or-later (`licenses/LGPL-3.0.txt`).
   https://github.com/NuclearPowered/Reactor
@@ -173,9 +174,11 @@ copies them into BepInEx/plugins.
   (sijimi2222, GPL-3.0, https://github.com/sijimi2222/TownOfHost-Shell), itself ported from More Roles Plus'
   `src/Platform/ItchLogin.cs` (haru03741-glitch, GPL-3.0, https://github.com/haru03741-glitch/More-Roles-Plus).
 
-## Downloaded at first launch, not part of the APK
+## Unity engine library, bundled in the APK
 
-- **Unity engine library** (`libunity.so` and its symbol file, Unity 2022.3.62f3, arm64-v8a) — Unity
-  Technologies, proprietary. Downloaded from the releases of
-  https://github.com/All-Of-Us-Mods/FusionCore.UnityDependencies and loaded in place of the game's own
-  `libunity.so` only when its SHA-256 matches the value in `Android/Launcher/fusionApp/build.gradle.kts`.
+- **Unity engine library** (`lib/arm64-v8a/libunity.so` and its symbol file `libunity.sym.so`,
+  Unity 2022.3.62f3) — Unity Technologies, proprietary; not covered by the license of this
+  repository. Taken unmodified from the releases of
+  https://github.com/All-Of-Us-Mods/FusionCore.UnityDependencies at build time, accepted only when
+  its SHA-256 matches the value in `Android/Launcher/fusionApp/build.gradle.kts`, and loaded in
+  place of the game's own `libunity.so`. It is not stored in this repository.

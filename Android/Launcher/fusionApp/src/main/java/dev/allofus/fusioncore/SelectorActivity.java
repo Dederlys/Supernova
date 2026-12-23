@@ -39,7 +39,6 @@ import dev.allofus.fusioncore.tools.CrashDetector;
 import dev.allofus.fusioncore.tools.GoogleAuth;
 import dev.allofus.fusioncore.tools.ItchAuth;
 import dev.allofus.fusioncore.tools.LogBundle;
-import dev.allofus.fusioncore.tools.PluginInstaller;
 import dev.allofus.fusioncore.mods.ModCatalog;
 import dev.allofus.fusioncore.mods.ModDownloader;
 import dev.allofus.fusioncore.mods.ModStore;
@@ -77,6 +76,8 @@ public class SelectorActivity extends AppCompatActivity {
     private ModCatalog catalog;
     private android.widget.LinearLayout modList;
     private final Map<String, View> modRows = new java.util.HashMap<>();
+    /** True while the catalog is being fetched, so an empty list reads as "wait", not "nothing". */
+    private boolean catalogFetching;
     /** The mod being downloaded (one at a time) and the flag that cancels it. */
     private String downloadingId;
     private AtomicBoolean downloadCancel;
@@ -122,6 +123,12 @@ public class SelectorActivity extends AppCompatActivity {
         launchCard.setOnClickListener(v -> {
             if (canLaunch()) {
                 maybeLaunchBootstrap(TARGET_PACKAGE);
+                return;
+            }
+            // Not downloaded yet: the same card fetches what the chosen mod needs.
+            ModStore.Plan plan = currentPlan();
+            if (targetInstalled && plan != null && plan.ok()) {
+                startDownload(plan);
             }
         });
         findViewById(R.id.selector_action_settings).setOnClickListener(v -> {
@@ -143,7 +150,7 @@ public class SelectorActivity extends AppCompatActivity {
             // touches the Keystore and syncs a file, so it stays off the main thread.
             new Thread(() -> {
                 ItchAuth.reconcile(this, TARGET_PACKAGE);
-                ModCatalog loaded = ModCatalog.load(this, modsRoot);
+                ModCatalog loaded = ModCatalog.load(modsRoot);
                 runOnUiThread(() -> {
                     if (isFinishing() || isDestroyed()) {
                         return;
@@ -236,7 +243,7 @@ public class SelectorActivity extends AppCompatActivity {
         if (!targetInstalled) {
             launchHint.setText(R.string.selector_target_not_installed);
         } else if (!selectedAvailable()) {
-            launchHint.setText(R.string.home_launch_need_mod);
+            launchHint.setText(launchBlockedHint());
         } else if (!signedIn) {
             launchHint.setText(R.string.home_launch_sign_in_google);
         } else if (countdownLeft <= 0) {
@@ -280,10 +287,10 @@ public class SelectorActivity extends AppCompatActivity {
 
     /**
      * TOH-Shell: shows the "new version" notice only when GitHub has a newer release with a launcher APK.
-     * The bundled DLL's version is the app's TOH-Shell version. Stops the auto-launch countdown so the notice is seen.
+     * Stops the auto-launch countdown so the notice is seen.
      */
     private void checkForUpdateAsync() {
-        final String current = PluginInstaller.bundledVersion(this);
+        final String current = BuildConfig.VERSION_NAME;
         new Thread(() -> {
             ShellUpdateCheck.Update update = ShellUpdateCheck.fetch(current);
             if (update == null) {
@@ -416,63 +423,48 @@ public class SelectorActivity extends AppCompatActivity {
         return targetInstalled;
     }
 
-    private ModCatalog.Entry selectedEntry() {
-        if (catalog == null) {
-            return null;
-        }
-        ModCatalog.Entry entry = catalog.find(ModStore.selected(this));
-        if (entry == null || !selectable(entry)) {
-            // The remembered mod is gone from the list or no longer offered: fall back to one
-            // the player can start, so the launch card never points at nothing.
-            ModCatalog.Entry fallback = null;
-            for (ModCatalog.Entry e : catalog.entries()) {
-                if (ModStore.available(this, modsRoot, e)) {
-                    fallback = e;
-                    break;
-                }
-            }
-            if (fallback != null) {
-                entry = fallback;
-                ModStore.select(this, entry.id);
-            }
-        }
-        return entry;
+    /** What the home screen would start, with the catalog and the player's choices as they are. */
+    private ModStore.Plan currentPlan() {
+        return catalog == null ? null : ModStore.plan(this, catalog);
     }
 
-    /** A card can be chosen when the mod is here or can be downloaded by this launcher. */
-    private boolean selectable(ModCatalog.Entry entry) {
-        return ModStore.available(this, modsRoot, entry)
-                || (entry.downloadable() && !entry.launcherTooOld())
-                || entry.id.equals(downloadingId);
-    }
-
+    /** True when the chosen mod, its version, edition and support libraries are all downloaded. */
     private boolean selectedAvailable() {
-        ModCatalog.Entry entry = selectedEntry();
-        return entry != null && !entry.id.equals(downloadingId) && ModStore.available(this, modsRoot, entry);
+        ModStore.Plan plan = currentPlan();
+        return plan != null && downloadingId == null && ModStore.ready(modsRoot, plan);
     }
 
     private boolean canLaunch() {
         return targetInstalled && selectedAvailable();
     }
 
+    /** Why the launch card does not start the game, worded for the player. */
+    private String launchBlockedHint() {
+        ModStore.Plan plan = currentPlan();
+        if (plan == null || plan.problem == ModStore.Problem.NO_MOD) {
+            return getString(catalogFetching ? R.string.home_launch_fetching_catalog : R.string.home_launch_no_catalog);
+        }
+        if (plan.problem == ModStore.Problem.LAUNCHER_TOO_OLD) {
+            return getString(R.string.home_launch_update_launcher);
+        }
+        if (!plan.ok()) {
+            return getString(R.string.home_launch_mod_unavailable);
+        }
+        if (downloadingId != null) {
+            return getString(R.string.home_launch_downloading);
+        }
+        return getString(R.string.home_launch_need_mod, plan.mod.displayName(), versionLabel(plan));
+    }
+
     /**
      * The countdown starts the game by itself only while there is a single mod to play: with a
-     * second one installed the player may have opened the launcher to switch, so it waits.
+     * second one offered the player may have opened the launcher to switch, so it waits.
      */
     private boolean canAutoLaunch() {
-        if (!canLaunch() || catalog == null) {
+        if (!canLaunch()) {
             return false;
         }
-        if (joinPending) {
-            return true;
-        }
-        int playable = 0;
-        for (ModCatalog.Entry entry : catalog.entries()) {
-            if (ModStore.available(this, modsRoot, entry)) {
-                playable++;
-            }
-        }
-        return playable <= 1;
+        return joinPending || catalog.mods().size() <= 1;
     }
 
     /** A room link selects the mod that reads it (room links are that mod's own scheme). */
@@ -491,17 +483,23 @@ public class SelectorActivity extends AppCompatActivity {
         if (ModCatalog.catalogUrl(modsRoot) == null) {
             return;
         }
+        catalogFetching = true;
+        refreshItchStatus();
         new Thread(() -> {
-            if (!ModCatalog.fetch(modsRoot)) {
-                return;
-            }
-            ModCatalog loaded = ModCatalog.load(this, modsRoot);
+            ModCatalog loaded = ModCatalog.fetch(modsRoot) ? ModCatalog.load(modsRoot) : null;
             runOnUiThread(() -> {
+                catalogFetching = false;
                 if (isFinishing() || isDestroyed()) {
                     return;
                 }
-                catalog = loaded;
-                renderMods();
+                if (loaded != null) {
+                    catalog = loaded;
+                    if (!canLaunch()) {
+                        // A newer version to download, or a launcher that is now too old.
+                        stopCountdown();
+                    }
+                    renderMods();
+                }
                 refreshItchStatus();
             });
         }, "catalog-fetch").start();
@@ -541,84 +539,118 @@ public class SelectorActivity extends AppCompatActivity {
     private void renderMods() {
         modList.removeAllViews();
         modRows.clear();
-        ModCatalog.Entry chosen = selectedEntry();
-        if (catalog != null) {
-            android.view.LayoutInflater inflater = getLayoutInflater();
-            java.util.Locale locale = getResources().getConfiguration().getLocales().get(0);
-            for (ModCatalog.Entry entry : catalog.entries()) {
-                View row = inflater.inflate(R.layout.item_mod, modList, false);
-                ((TextView) row.findViewById(R.id.mod_name)).setText(entry.name != null ? entry.name : entry.id);
-                TextView summary = row.findViewById(R.id.mod_summary);
-                String text = entry.summaryFor(locale);
-                summary.setText(text);
-                summary.setVisibility(text.isEmpty() ? View.GONE : View.VISIBLE);
-                boolean isChosen = entry == chosen;
-                ((android.widget.RadioButton) row.findViewById(R.id.mod_selected)).setChecked(isChosen);
-                ((com.google.android.material.card.MaterialCardView) row).setStrokeColor(
-                        ContextCompat.getColor(this, isChosen ? R.color.lc_ember : R.color.lc_ash_line));
-                boolean selectable = selectable(entry);
-                row.setAlpha(selectable ? 1f : 0.6f);
-                row.setOnClickListener(v -> {
-                    if (!selectable || entry == selectedEntry()) {
-                        return;
-                    }
-                    stopCountdown();
-                    joinPending = false;
-                    ModStore.select(this, entry.id);
-                    renderMods();
-                    refreshItchStatus();
-                });
-                bindModState(row, entry);
-                modRows.put(entry.id, row);
-                modList.addView(row);
-            }
+        ModStore.Plan plan = currentPlan();
+        List<ModCatalog.Entry> mods = catalog == null ? Collections.<ModCatalog.Entry>emptyList() : catalog.mods();
+        android.view.LayoutInflater inflater = getLayoutInflater();
+        java.util.Locale locale = getResources().getConfiguration().getLocales().get(0);
+        for (ModCatalog.Entry entry : mods) {
+            View row = inflater.inflate(R.layout.item_mod, modList, false);
+            ((TextView) row.findViewById(R.id.mod_name)).setText(entry.displayName());
+            TextView summary = row.findViewById(R.id.mod_summary);
+            String text = entry.summaryFor(locale);
+            summary.setText(text);
+            summary.setVisibility(text.isEmpty() ? View.GONE : View.VISIBLE);
+            boolean isChosen = plan != null && plan.mod == entry;
+            ((android.widget.RadioButton) row.findViewById(R.id.mod_selected)).setChecked(isChosen);
+            ((com.google.android.material.card.MaterialCardView) row).setStrokeColor(
+                    ContextCompat.getColor(this, isChosen ? R.color.lc_ember : R.color.lc_ash_line));
+            row.setOnClickListener(v -> {
+                if (isChosen || downloadingId != null) {
+                    return;
+                }
+                stopCountdown();
+                joinPending = false;
+                ModStore.select(this, entry.id);
+                renderMods();
+                refreshItchStatus();
+            });
+            ModStore.Plan own = isChosen ? plan : ModStore.plan(catalog, entry.id,
+                    ModStore.edition(this, entry.id), ModStore.pinnedVersion(this, entry.id));
+            bindModState(row, entry, own, isChosen);
+            modRows.put(entry.id, row);
+            modList.addView(row);
         }
-        // TOH-Shell: with a single bundled mod there is nothing to choose, so the list stays hidden
-        int shown = modList.getChildCount() > 1 ? View.VISIBLE : View.GONE;
+        int shown = mods.isEmpty() ? View.GONE : View.VISIBLE;
         modList.setVisibility(shown);
         findViewById(R.id.home_mods_header).setVisibility(shown);
 
         TextView title = findViewById(R.id.home_launch_title);
         TextView modVersion = findViewById(R.id.home_mod_version);
-        if (chosen != null) {
-            title.setText(getString(R.string.home_launch_title_mod, chosen.name != null ? chosen.name : chosen.id));
-            modVersion.setText(statusText(chosen));
+        if (plan != null && plan.mod != null) {
+            title.setText(getString(R.string.home_launch_title_mod, plan.mod.displayName()));
+            modVersion.setText(plan.release != null ? versionLabel(plan) : getString(R.string.home_row_mod_none));
         } else {
             title.setText(R.string.home_launch_title);
             modVersion.setText(R.string.home_row_mod_none);
         }
-        boolean enabled = canLaunch();
+        if (catalog != null && catalog.launcherTooOld()) {
+            showLauncherRequired();
+        }
+        // The card also starts the download of a mod that is not here yet.
+        boolean enabled = targetInstalled && plan != null && plan.ok() && downloadingId == null;
         launchCard.setEnabled(enabled);
         launchCard.setAlpha(enabled ? 1f : 0.6f);
     }
 
-    private String statusText(ModCatalog.Entry entry) {
-        ModStore.Installed have = ModStore.installed(modsRoot, entry);
-        String haveVersion = have != null ? have.version : ModStore.bundledVersion(this, entry);
-        if (haveVersion != null) {
-            if (ModStore.updateAvailable(this, modsRoot, entry)) {
-                return getString(R.string.mod_status_update, haveVersion, entry.version);
-            }
-            return have != null && !"bundled".equals(have.source)
-                    ? getString(R.string.mod_status_installed, haveVersion)
-                    : getString(R.string.mod_status_bundled, haveVersion);
-        }
-        if (entry.launcherTooOld()) {
-            return getString(R.string.mod_status_launcher_too_old);
-        }
-        if (entry.downloadable()) {
-            return getString(R.string.mod_status_not_downloaded,
-                    entry.size > 0 ? android.text.format.Formatter.formatShortFileSize(this, entry.size) : "?");
-        }
-        return getString(R.string.mod_status_unavailable);
+    /** The catalog says this launcher is too old to be used: only the way to a newer one is left. */
+    private void showLauncherRequired() {
+        stopCountdown();
+        ((TextView) findViewById(R.id.home_update_text)).setText(R.string.launcher_required_text);
+        View button = findViewById(R.id.home_update_button);
+        String url = catalog.launcherUrl;
+        button.setVisibility(url != null ? View.VISIBLE : View.GONE);
+        button.setOnClickListener(v -> openWebPage(url));
+        findViewById(R.id.home_update_card).setVisibility(View.VISIBLE);
     }
 
-    private void bindModState(View row, ModCatalog.Entry entry) {
+    /** "v0.1.13" or "v0.1.13 · OG" for the version and edition of a plan. */
+    private String versionLabel(ModStore.Plan plan) {
+        return plan.build != null && plan.build.edition != null
+                ? getString(R.string.mod_version_edition, plan.release.version, plan.build.editionLabel())
+                : getString(R.string.mod_status_installed, plan.release.version);
+    }
+
+    private static long bytesOf(List<ModStore.Artifact> artifacts) {
+        long total = 0;
+        for (ModStore.Artifact artifact : artifacts) {
+            if (artifact.build.size <= 0) {
+                return 0;
+            }
+            total += artifact.build.size;
+        }
+        return total;
+    }
+
+    private String statusText(ModCatalog.Entry entry, ModStore.Plan plan) {
+        switch (plan.problem) {
+            case NO_VERSION:
+                return getString(entry.releases.isEmpty() ? R.string.mod_status_unavailable : R.string.mod_status_launcher_too_old);
+            case LAUNCHER_TOO_OLD:
+                return getString(R.string.mod_status_launcher_too_old);
+            case NONE:
+                break;
+            default:
+                return getString(R.string.mod_status_unavailable);
+        }
+        List<ModStore.Artifact> missing = ModStore.missing(modsRoot, plan);
+        if (missing.isEmpty()) {
+            return getString(R.string.mod_status_ready, versionLabel(plan));
+        }
+        long bytes = bytesOf(missing);
+        return getString(R.string.mod_status_to_download, versionLabel(plan),
+                bytes > 0 ? android.text.format.Formatter.formatShortFileSize(this, bytes) : "?");
+    }
+
+    private void bindModState(View row, ModCatalog.Entry entry, ModStore.Plan plan, boolean isChosen) {
         TextView status = row.findViewById(R.id.mod_status);
+        TextView requires = row.findViewById(R.id.mod_requires);
+        View options = row.findViewById(R.id.mod_options);
         Button action = row.findViewById(R.id.mod_action);
         android.widget.ProgressBar bar = row.findViewById(R.id.mod_progress);
         if (entry.id.equals(downloadingId)) {
             status.setText(getString(R.string.mod_status_downloading, 0));
+            requires.setVisibility(View.GONE);
+            options.setVisibility(View.GONE);
             bar.setVisibility(View.VISIBLE);
             bar.setIndeterminate(true);
             action.setVisibility(View.VISIBLE);
@@ -631,36 +663,132 @@ public class SelectorActivity extends AppCompatActivity {
             });
             return;
         }
-        status.setText(statusText(entry));
+        status.setText(statusText(entry, plan));
         bar.setVisibility(View.GONE);
-        boolean canDownload = entry.downloadable() && !entry.launcherTooOld();
-        boolean have = ModStore.available(this, modsRoot, entry);
-        if (canDownload && (!have || ModStore.updateAvailable(this, modsRoot, entry))) {
+
+        // Support libraries are named, never offered: they come with the version that needs them.
+        if (plan.release != null && !plan.release.requires.isEmpty()) {
+            StringBuilder list = new StringBuilder();
+            for (Map.Entry<String, String> wanted : plan.release.requires.entrySet()) {
+                ModCatalog.Entry library = catalog.find(wanted.getKey());
+                if (list.length() > 0) {
+                    list.append(", ");
+                }
+                list.append(library != null ? library.displayName() : wanted.getKey()).append(' ').append(wanted.getValue());
+            }
+            requires.setText(getString(R.string.mod_requires, list));
+            requires.setVisibility(View.VISIBLE);
+        } else {
+            requires.setVisibility(View.GONE);
+        }
+
+        if (isChosen && plan.release != null) {
+            options.setVisibility(View.VISIBLE);
+            Button edition = row.findViewById(R.id.mod_edition);
+            edition.setVisibility(plan.release.hasEditions() ? View.VISIBLE : View.GONE);
+            edition.setText(getString(R.string.mod_edition_button, plan.build.editionLabel()));
+            edition.setEnabled(downloadingId == null);
+            edition.setOnClickListener(v -> chooseEdition(entry, plan));
+            Button version = row.findViewById(R.id.mod_version);
+            version.setText(getString(plan.pinned ? R.string.mod_version_button : R.string.mod_version_button_latest, plan.release.version));
+            version.setEnabled(downloadingId == null);
+            version.setOnClickListener(v -> chooseVersion(entry, plan));
+        } else {
+            options.setVisibility(View.GONE);
+        }
+
+        if (plan.ok() && !ModStore.missing(modsRoot, plan).isEmpty()) {
             action.setVisibility(View.VISIBLE);
-            action.setText(have ? R.string.mod_action_update : R.string.mod_action_download);
+            action.setText(ModStore.hasAny(modsRoot, entry) ? R.string.mod_action_update : R.string.mod_action_download);
             action.setEnabled(downloadingId == null);
-            action.setOnClickListener(v -> startDownload(entry));
+            action.setOnClickListener(v -> {
+                ModStore.select(this, entry.id);
+                startDownload(plan);
+            });
         } else {
             action.setVisibility(View.GONE);
         }
     }
 
-    private void startDownload(ModCatalog.Entry entry) {
-        if (downloadingId != null) {
+    /** Editions are builds of one version that play together; the player picks which one to carry. */
+    private void chooseEdition(ModCatalog.Entry entry, ModStore.Plan plan) {
+        stopCountdown();
+        List<ModCatalog.Build> builds = plan.release.builds;
+        CharSequence[] labels = new CharSequence[builds.size()];
+        for (int i = 0; i < labels.length; i++) {
+            labels[i] = builds.get(i).editionLabel();
+        }
+        new com.google.android.material.dialog.MaterialAlertDialogBuilder(this)
+                .setTitle(R.string.mod_edition_title)
+                .setSingleChoiceItems(labels, builds.indexOf(plan.build), (dialog, which) -> {
+                    dialog.dismiss();
+                    ModStore.setEdition(this, entry.id, builds.get(which).edition);
+                    renderMods();
+                    refreshItchStatus();
+                })
+                .setNegativeButton(android.R.string.cancel, null)
+                .show();
+    }
+
+    /** The newest version is followed unless the player pins one, to join a host who has not updated. */
+    private void chooseVersion(ModCatalog.Entry entry, ModStore.Plan plan) {
+        stopCountdown();
+        List<ModCatalog.Release> offered = new ArrayList<>();
+        for (ModCatalog.Release release : entry.releases) {
+            if (!release.launcherTooOld()) {
+                offered.add(release);
+            }
+        }
+        CharSequence[] labels = new CharSequence[offered.size() + 1];
+        labels[0] = getString(R.string.mod_version_latest, offered.get(0).version);
+        int checked = 0;
+        for (int i = 0; i < offered.size(); i++) {
+            labels[i + 1] = offered.get(i).version;
+            if (plan.pinned && offered.get(i) == plan.release) {
+                checked = i + 1;
+            }
+        }
+        new com.google.android.material.dialog.MaterialAlertDialogBuilder(this)
+                .setTitle(R.string.mod_version_title)
+                .setSingleChoiceItems(labels, checked, (dialog, which) -> {
+                    dialog.dismiss();
+                    ModStore.pinVersion(this, entry.id, which == 0 ? null : offered.get(which - 1).version);
+                    renderMods();
+                    refreshItchStatus();
+                })
+                .setNegativeButton(android.R.string.cancel, null)
+                .show();
+    }
+
+    /** Downloads, one after the other, every file of the plan that is not in the store yet. */
+    private void startDownload(ModStore.Plan plan) {
+        if (downloadingId != null || !plan.ok()) {
+            return;
+        }
+        List<ModStore.Artifact> missing = ModStore.missing(modsRoot, plan);
+        if (missing.isEmpty()) {
             return;
         }
         stopCountdown();
-        downloadingId = entry.id;
+        final String id = plan.mod.id;
+        final long total = bytesOf(missing);
+        downloadingId = id;
         AtomicBoolean cancel = new AtomicBoolean(false);
         downloadCancel = cancel;
         renderMods();
         refreshItchStatus();
         new Thread(() -> {
             ModDownloader.Failure failure = null;
+            long before = 0;
             try {
-                ModDownloader.download(modsRoot, entry, (done, total) -> runOnUiThread(() -> showProgress(entry.id, done, total)), cancel);
+                for (ModStore.Artifact artifact : missing) {
+                    final long base = before;
+                    ModDownloader.download(modsRoot, artifact,
+                            (done, ignored) -> runOnUiThread(() -> showProgress(id, base + done, total)), cancel);
+                    before += artifact.build.size;
+                }
             } catch (ModDownloader.Failure f) {
-                Log.w(TAG, "Download of " + entry.id + " failed: " + f.getMessage());
+                Log.w(TAG, "Download for " + id + " failed: " + f.getMessage());
                 failure = f;
             }
             ModDownloader.Failure result = failure;
@@ -706,8 +834,8 @@ public class SelectorActivity extends AppCompatActivity {
      * game task and the process, and come back with the chosen mod launching right away.
      */
     private void restartForSwitch() {
-        ModCatalog.Entry entry = selectedEntry();
-        String name = entry != null && entry.name != null ? entry.name : "";
+        ModStore.Plan plan = currentPlan();
+        String name = plan != null && plan.mod != null ? plan.mod.displayName() : "";
         android.widget.Toast.makeText(this, getString(R.string.mod_switch_restart, name), android.widget.Toast.LENGTH_SHORT).show();
         ActivityManager am = (ActivityManager) getSystemService(ACTIVITY_SERVICE);
         if (am != null) {
@@ -906,9 +1034,11 @@ public class SelectorActivity extends AppCompatActivity {
     private void maybeLaunchBootstrap(String packageName) {
         stopCountdown();
 
-        String active = ModStore.activeMod();
+        // The game process keeps the mod it loaded: another mod, version or edition needs a new one.
+        String active = ModStore.active();
+        ModStore.Plan plan = currentPlan();
         if ((BootstrapActivity.isGameLoaded() || BootstrapActivity.isGameActivityStarted())
-                && active != null && !active.equals(ModStore.selected(this))) {
+                && active != null && plan != null && !active.equals(plan.key())) {
             restartForSwitch();
             return;
         }

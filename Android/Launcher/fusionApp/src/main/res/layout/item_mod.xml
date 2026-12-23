@@ -61,6 +61,40 @@
                 android:layout_marginTop="4dp"
                 android:textAppearance="@style/TextAppearance.Launcher.Readout" />
 
+            <TextView
+                android:id="@+id/mod_requires"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="2dp"
+                android:textAppearance="?attr/textAppearanceBodySmall"
+                android:textColor="@color/lc_slate"
+                android:visibility="gone" />
+
+            <LinearLayout
+                android:id="@+id/mod_options"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="horizontal"
+                android:visibility="gone">
+
+                <Button
+                    android:id="@+id/mod_edition"
+                    style="@style/Widget.Launcher.Button.Text"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginEnd="4dp"
+                    android:minWidth="0dp"
+                    android:paddingStart="0dp" />
+
+                <Button
+                    android:id="@+id/mod_version"
+                    style="@style/Widget.Launcher.Button.Text"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:minWidth="0dp"
+                    android:paddingStart="0dp" />
+            </LinearLayout>
+
             <ProgressBar
                 android:id="@+id/mod_progress"
                 style="?android:attr/progressBarStyleHorizontal"

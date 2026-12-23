@@ -24,9 +24,6 @@
     <string name="bootstrap_status_copy_assets">Copie des données Unity…</string>
     <string name="bootstrap_status_detecting_version">Détection de la version d\'Unity…</string>
     <string name="bootstrap_status_extracting_runtime">Extraction des fichiers d\'exécution…</string>
-    <string name="bootstrap_status_downloading_libunity">Téléchargement du moteur Unity…</string>
-    <string name="bootstrap_download_progress">%1$d %% (%2$s / %3$s Mo)</string>
-    <string name="bootstrap_libunity_unavailable">Le moteur Unity n\'a pas pu être téléchargé. Le jeu démarre, mais les mods ne se chargeront pas. Vérifie la connexion et relance.</string>
     <string name="bootstrap_status_installing_plugin">Préparation du mod…</string>
     <string name="bootstrap_status_installing_interop">Installation des assemblies d\'interop incluses…</string>
     <string name="bootstrap_status_installing_hooks">Installation des crochets…</string>
@@ -73,11 +70,7 @@
     <string name="home_launch_sign_in_google">Connectez-vous avec Google pour jouer sur les serveurs officiels. Vous pouvez aussi lancer sans vous connecter.</string>
     <string name="home_mods_header">Mods</string>
     <string name="home_launch_title_mod">Jouer</string>
-    <string name="home_launch_need_mod">Téléchargez d\'abord le mod.</string>
     <string name="mod_status_installed">v%1$s</string>
-    <string name="mod_status_bundled">v%1$s (inclus)</string>
-    <string name="mod_status_update">v%1$s, v%2$s disponible</string>
-    <string name="mod_status_not_downloaded">Non téléchargé (%1$s)</string>
     <string name="mod_status_unavailable">Pas encore disponible</string>
     <string name="mod_status_launcher_too_old">Demande un lanceur plus récent</string>
     <string name="mod_status_downloading">Téléchargement… %1$d%%</string>
@@ -110,4 +103,22 @@
     <string name="tile_mod">Version du mod</string>
     <string name="tile_game">Version d\'Among Us</string>
     <string name="account_google">Compte Google</string>
+    <string name="bootstrap_mod_not_ready">Le mod choisi n\'est pas téléchargé. Revenez en arrière et téléchargez-le d\'abord.</string>
+    <string name="home_launch_need_mod">Touchez pour télécharger %1$s %2$s.</string>
+    <string name="home_launch_fetching_catalog">Récupération de la liste des mods…</string>
+    <string name="home_launch_no_catalog">La liste des mods n\'a pas pu être récupérée. Vérifiez la connexion et rouvrez l\'application.</string>
+    <string name="home_launch_update_launcher">Mettez Supernova à jour pour continuer à jouer.</string>
+    <string name="home_launch_mod_unavailable">Ce mod ne peut pas être lancé avec cette version de Supernova.</string>
+    <string name="home_launch_downloading">Téléchargement…</string>
+    <string name="launcher_required_text">Cette version de Supernova n\'est plus utilisable. Installez la nouvelle pour continuer à jouer.</string>
+    <string name="mod_version_edition">v%1$s · %2$s</string>
+    <string name="mod_status_ready">%1$s</string>
+    <string name="mod_status_to_download">%1$s, à télécharger (%2$s)</string>
+    <string name="mod_requires">Nécessite : %1$s</string>
+    <string name="mod_edition_button">Édition : %1$s</string>
+    <string name="mod_version_button">Version : %1$s</string>
+    <string name="mod_version_button_latest">Version : dernière (%1$s)</string>
+    <string name="mod_edition_title">Édition</string>
+    <string name="mod_version_title">Version</string>
+    <string name="mod_version_latest">Dernière version (%1$s)</string>
 </resources>

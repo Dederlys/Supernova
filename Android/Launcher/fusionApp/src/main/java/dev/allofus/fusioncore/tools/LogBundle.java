@@ -319,12 +319,12 @@ public final class LogBundle {
         } catch (Exception e) {
             sb.append("game=").append(targetPackage).append(" (not installed)\n");
         }
-        String mod = PluginInstaller.bundledVersion(context);
-        sb.append("bundledMod=").append(mod != null ? mod : "none").append('\n');
-        sb.append("selectedMod=").append(dev.allofus.fusioncore.mods.ModStore.selected(context))
-                .append(" active=").append(dev.allofus.fusioncore.mods.ModStore.activeMod()).append('\n');
-        sb.append("libunity=").append(LibUnityDownloader.isInstalled(
-                new java.io.File(context.getCodeCacheDir(), targetPackage)) ? "complete" : "game").append('\n');
+        dev.allofus.fusioncore.mods.ModStore.Plan plan = dev.allofus.fusioncore.mods.ModStore.plan(context,
+                dev.allofus.fusioncore.mods.ModCatalog.load(dev.allofus.fusioncore.mods.ModStore.modsRoot(targetPackage)));
+        sb.append("selectedMod=").append(plan.key()).append(" problem=").append(plan.problem)
+                .append(" active=").append(dev.allofus.fusioncore.mods.ModStore.active()).append('\n');
+        sb.append("libunity=").append(new java.io.File(context.getApplicationInfo().nativeLibraryDir,
+                "libunity.so").isFile() ? "complete" : "game").append('\n');
         sb.append("device=").append(android.os.Build.MANUFACTURER).append(' ').append(android.os.Build.MODEL)
                 .append(" android ").append(android.os.Build.VERSION.RELEASE).append('\n');
         sb.append("time=").append(new SimpleDateFormat("yyyy-MM-dd HH:mm:ss Z", Locale.US).format(new Date())).append('\n');

@@ -24,9 +24,6 @@
     <string name="bootstrap_status_copy_assets">Copying Unity data…</string>
     <string name="bootstrap_status_detecting_version">Detecting Unity version…</string>
     <string name="bootstrap_status_extracting_runtime">Extracting runtime files…</string>
-    <string name="bootstrap_status_downloading_libunity">Downloading the Unity engine…</string>
-    <string name="bootstrap_download_progress">%1$d%% (%2$s / %3$s MB)</string>
-    <string name="bootstrap_libunity_unavailable">The Unity engine could not be downloaded. The game starts, but the mods will not load. Check the connection and start again.</string>
     <string name="bootstrap_status_installing_plugin">Preparing the mod…</string>
     <string name="bootstrap_status_installing_interop">Installing bundled interop assemblies…</string>
     <string name="bootstrap_status_installing_hooks">Installing hooks…</string>
@@ -73,11 +70,7 @@
     <string name="home_launch_sign_in_google">Sign in with Google to play on the official servers. You can also start without signing in.</string>
     <string name="home_mods_header">Mods</string>
     <string name="home_launch_title_mod">Play</string>
-    <string name="home_launch_need_mod">Download the mod first.</string>
     <string name="mod_status_installed">v%1$s</string>
-    <string name="mod_status_bundled">v%1$s (bundled)</string>
-    <string name="mod_status_update">v%1$s, v%2$s available</string>
-    <string name="mod_status_not_downloaded">Not downloaded (%1$s)</string>
     <string name="mod_status_unavailable">Not available yet</string>
     <string name="mod_status_launcher_too_old">Needs a newer launcher</string>
     <string name="mod_status_downloading">Downloading… %1$d%%</string>
@@ -110,4 +103,22 @@
     <string name="tile_mod">Mod version</string>
     <string name="tile_game">Among Us version</string>
     <string name="account_google">Google account</string>
+    <string name="bootstrap_mod_not_ready">The chosen mod is not downloaded. Go back and download it first.</string>
+    <string name="home_launch_need_mod">Tap to download %1$s %2$s.</string>
+    <string name="home_launch_fetching_catalog">Fetching the list of mods…</string>
+    <string name="home_launch_no_catalog">The list of mods could not be fetched. Check the connection and open the app again.</string>
+    <string name="home_launch_update_launcher">Update Supernova to keep playing.</string>
+    <string name="home_launch_mod_unavailable">This mod cannot be started with this version of Supernova.</string>
+    <string name="home_launch_downloading">Downloading…</string>
+    <string name="launcher_required_text">This version of Supernova can no longer be used. Install the new one to keep playing.</string>
+    <string name="mod_version_edition">v%1$s · %2$s</string>
+    <string name="mod_status_ready">%1$s</string>
+    <string name="mod_status_to_download">%1$s, to download (%2$s)</string>
+    <string name="mod_requires">Requires: %1$s</string>
+    <string name="mod_edition_button">Edition: %1$s</string>
+    <string name="mod_version_button">Version: %1$s</string>
+    <string name="mod_version_button_latest">Version: latest (%1$s)</string>
+    <string name="mod_edition_title">Edition</string>
+    <string name="mod_version_title">Version</string>
+    <string name="mod_version_latest">Latest version (%1$s)</string>
 </resources>
