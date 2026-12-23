@@ -60,7 +60,12 @@ public final class ModCatalog {
     private static final String TAG = "ModCatalog";
     private static final String CACHE_FILE = "catalog.json";
     private static final String CACHE_SIG_FILE = "catalog.json.sig";
-    /** Debug builds read a catalog URL from this file (under the mods directory) when present. */
+    /**
+     * A debug build without a catalog key reads a catalog URL from this file (under the mods
+     * directory) when present: that is the build that tries a local, unsigned catalog. A build
+     * with a key ignores the file, so that a phone used for such a trial reads the published
+     * catalog again as soon as it gets a regular build.
+     */
     private static final String URL_OVERRIDE_FILE = "catalog-url.txt";
     private static final int SCHEMA = 2;
     private static final int MAX_CATALOG_BYTES = 1024 * 1024;
@@ -259,7 +264,8 @@ public final class ModCatalog {
 
     /** Where the catalog is fetched from, or null when this build has none. */
     public static String catalogUrl(File modsRoot) {
-        if (BuildConfig.DEBUG) {
+        String key = BuildConfig.CATALOG_PUBLIC_KEY;
+        if (BuildConfig.DEBUG && (key == null || key.isEmpty())) {
             File override = new File(modsRoot, URL_OVERRIDE_FILE);
             if (override.isFile()) {
                 try {

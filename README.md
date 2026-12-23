@@ -4,7 +4,7 @@ Lanceur Android de [Projet Mogus](https://github.com/Dederlys/ProjectMogus) : il
 
 - L'application ne contient pas le jeu : Among Us doit être installé depuis Google Play.
 - Android 8.1 ou plus récent, appareil arm64.
-- État : version de test 0.2.0, pas encore essayée sur un téléphone ; le catalogue et le magasin de mods sont couverts par des tests unitaires. La 0.1.3, qui embarquait le mod, a été vérifiée sur un téléphone (Among Us 2026.12.1) : le jeu démarre avec Reactor, MiraAPI et Projet Mogus chargés, la connexion Google aboutit, une partie locale se joue, réunion comprise, un salon se crée sur un serveur moddé et le téléphone rejoint un salon hébergé par un PC. Reste à vérifier : une manche jouée entre plusieurs appareils. En partie locale, Among Us Android ne joue pas les bruitages de jeu (meurtre, tâches) : c'est le jeu, pas le lanceur.
+- État : version de test 0.2.1. La 0.2.0 a été essayée sur un téléphone avec un catalogue d'essai : le catalogue est lu, le mod et ses bibliothèques se téléchargent, le jeu démarre avec eux sur le moteur Unity embarqué, et le changement d'édition fonctionne. Avec le catalogue publié, la lecture, la vérification de la signature et le téléchargement des deux éditions ont été contrôlés sur un émulateur, pas encore sur un téléphone. Le catalogue et le magasin de mods sont couverts par des tests unitaires. La 0.1.3, qui embarquait le mod, a été vérifiée sur un téléphone (Among Us 2026.12.1) : le jeu démarre avec Reactor, MiraAPI et Projet Mogus chargés, la connexion Google aboutit, une partie locale se joue, réunion comprise, un salon se crée sur un serveur moddé et le téléphone rejoint un salon hébergé par un PC. Reste à vérifier : une manche jouée entre plusieurs appareils. En partie locale, Among Us Android ne joue pas les bruitages de jeu (meurtre, tâches) : c'est le jeu, pas le lanceur.
 - L'application ne contient aucun mod : elle télécharge la liste des mods, puis le mod choisi et les bibliothèques qu'il exige. Il faut donc une connexion Internet la première fois et à chaque nouvelle version du mod. BepInEx prépare ensuite les fichiers du jeu au premier lancement.
 
 Supernova n'est pas affilié à Among Us ni à Innersloth LLC, et son contenu n'est ni approuvé ni parrainé par Innersloth LLC. Certains éléments sont la propriété d'Innersloth LLC. © Innersloth LLC.
@@ -41,6 +41,8 @@ Le lanceur lit un catalogue signé, publié dans un dépôt à part : un fichier
 Le lanceur n'accepte un catalogue que si sa signature correspond à la clé publique donnée à la compilation, et un fichier téléchargé que si son empreinte SHA-256 est celle du catalogue. Sans clé, seule une compilation de débogage accepte un catalogue non signé.
 
 `tools/catalog.py` fabrique, contrôle et signe le catalogue (`python tools/catalog.py --help`). `check --fetch` télécharge chaque adresse et compare avec le catalogue : c'est le contrôle à faire avant de publier. La clé privée ne va dans aucun dépôt ; la clé publique se range dans `catalog-key.pub` à la racine, que `build-apk.ps1` lit.
+
+`tools/publish.py` publie une version d'un bout à l'autre : publication GitHub des DLL dans le dépôt du catalogue, nouveau téléchargement de chaque fichier pour le comparer, ajout au catalogue, signature, commit et envoi (`python tools/publish.py --help` ; `--dry-run` s'arrête après les contrôles).
 
 ## D'où vient le code
 

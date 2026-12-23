@@ -15,7 +15,7 @@
 .EXAMPLE
   .\tools\build-apk.ps1
 .EXAMPLE
-  .\tools\build-apk.ps1 -CatalogUrl "" -CatalogKey ""     # no catalog baked in (debug: catalog-url.txt)
+  .\tools\build-apk.ps1 -CatalogKey ""     # no key: accepts an unsigned catalog and reads mods/catalog-url.txt (local trials)
 #>
 param(
     # Where the launcher fetches the catalog of mods.
