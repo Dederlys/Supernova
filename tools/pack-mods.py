@@ -1,16 +1,17 @@
-"""Stages the DLLs the launcher APK carries, with the identity files it reads.
+"""Stages the plugins the launcher APK carries itself, with the identity files it reads.
 
-Writes into build-android/apk-assets/ (picked up by fusionApp/build.gradle.kts):
+Writes into build-android/apk-assets/libs/ (picked up by fusionApp/build.gradle.kts):
 
-  plugins/<mod>.dll  + <mod>.dll.properties   the mod of a catalog entry (ModStore)
-  libs/<lib>.dll     + <lib>.dll.properties   libraries every mod may need, such as
-                                              Reactor and MiraAPI (PluginInstaller)
+  libs/<plugin>.dll + <plugin>.dll.properties   the launcher's own plugins (SupernovaAuth)
 
-Each .properties file holds version, sha256 and size; the launcher compares them with
-what it installed last and only rewrites a DLL whose identity changed.
+Mods and the libraries they require (Reactor, MiraAPI) are not in the APK: the launcher
+downloads them from the catalog (tools/catalog.py).
+
+Each .properties file holds version, sha256 and size; the launcher compares them with what it
+installed last and only rewrites a DLL whose identity changed.
 
 Usage:
-  python pack-mods.py --mod ProjetMogus.dll=0.1.13 --lib Reactor.dll=2.5.1-ci.435 ...
+  python pack-mods.py --clean --lib SupernovaAuth.dll=0.1.0
 Each value is <path to dll>=<version>.
 """
 import argparse
@@ -44,15 +45,13 @@ def stage(kind, spec):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument("--mod", action="append", default=[], metavar="DLL=VERSION")
     parser.add_argument("--lib", action="append", default=[], metavar="DLL=VERSION")
-    parser.add_argument("--clean", action="store_true", help="empty plugins/ and libs/ first")
+    parser.add_argument("--clean", action="store_true", help="empty the staging directory first")
     args = parser.parse_args()
     if args.clean:
-        for kind in ("plugins", "libs"):
+        # plugins/ is where earlier versions staged a mod; nothing goes there any more.
+        for kind in ("plugins", "libs", "mods"):
             shutil.rmtree(ASSETS / kind, ignore_errors=True)
-    for spec in args.mod:
-        stage("plugins", spec)
     for spec in args.lib:
         stage("libs", spec)
 

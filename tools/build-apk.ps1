@@ -1,23 +1,29 @@
 <#
 .SYNOPSIS
-  Builds the Supernova debug APK with the mod, Reactor and MiraAPI inside.
+  Builds the Supernova debug APK.
 
 .DESCRIPTION
-  1. Builds the mod (Release) into build\mod, and the SupernovaAuth plugin into build\auth.
-  2. Stages the mod and its libraries into build-android\apk-assets (tools\pack-mods.py).
-  3. Runs the Gradle build of the launcher.
+  The APK carries the launcher, the complete Unity engine library and the launcher's own
+  plugin (SupernovaAuth). It carries no mod: mods and the libraries they require come from
+  the catalog (tools\catalog.py).
+
+  1. Builds the SupernovaAuth plugin into build\auth.
+  2. Stages it into build-android\apk-assets (tools\pack-mods.py).
+  3. Runs the Gradle build of the launcher (which fetches the Unity engine library once).
   4. Copies the APK to livrable\Supernova-<version>-debug.apk.
 
 .EXAMPLE
-  .\tools\build-apk.ps1 -ModProject F:\Code\ProjetMogus\ProjetMogus.csproj
+  .\tools\build-apk.ps1
+.EXAMPLE
+  .\tools\build-apk.ps1 -CatalogUrl "" -CatalogKey ""     # no catalog baked in (debug: catalog-url.txt)
 #>
 param(
-    [Parameter(Mandatory = $true)][string]$ModProject,
-    [string]$ReactorVersion = "2.5.1-ci.435",
-    # Reactor rebuilt with third_party\reactor\reactor-android.patch (see its README).
-    # When the file is missing, the unpatched NuGet build is bundled instead.
-    [string]$PatchedReactor = "",
-    [string]$MiraApiVersion = "0.6.1",
+    # Where the launcher fetches the catalog of mods.
+    [string]$CatalogUrl = "https://raw.githubusercontent.com/Dederlys/SupernovaCatalog/main/catalog.json",
+    # Base64 public key the catalog signature is checked with (tools\catalog.py pubkey).
+    # Default: the content of catalog-key.pub at the repository root, when that file exists.
+    # Without a key, a debug build accepts an unsigned catalog and a release build accepts none.
+    [string]$CatalogKey = "",
     [string]$JavaHome = "F:\Android\jdk-17.0.21.1+2",
     [string]$AndroidSdk = "F:\Android\sdk",
     [string]$GradleHome = "F:\Android\gradle-home"
@@ -25,20 +31,15 @@ param(
 
 $ErrorActionPreference = "Stop"
 $root = Split-Path -Parent $PSScriptRoot
-$modOut = Join-Path $root "build\mod"
 $launcher = Join-Path $root "Android\Launcher"
 
-# --- 1. the mod ---
-dotnet build $ModProject -c Release -o $modOut -nologo -v q
-if ($LASTEXITCODE -ne 0) { throw "The mod build failed." }
+if (-not $PSBoundParameters.ContainsKey('CatalogKey')) {
+    $keyFile = Join-Path $root "catalog-key.pub"
+    $CatalogKey = if (Test-Path $keyFile) { (Get-Content $keyFile -Raw).Trim() } else { "" }
+}
+if (-not $CatalogKey) { Write-Warning "No catalog key: this build accepts an unsigned catalog (debug only)." }
 
-[xml]$project = Get-Content $ModProject
-$assemblyName = ($project.Project.PropertyGroup | ForEach-Object { $_.AssemblyName } | Where-Object { $_ } | Select-Object -First 1)
-$modVersion = ($project.Project.PropertyGroup | ForEach-Object { $_.Version } | Where-Object { $_ } | Select-Object -First 1)
-if (-not $assemblyName) { $assemblyName = [IO.Path]::GetFileNameWithoutExtension($ModProject) }
-if (-not $modVersion) { throw "No <Version> in $ModProject." }
-
-# --- 1b. the sign-in plugin (hands the launcher's Google sign-in to the game) ---
+# --- 1. the sign-in plugin (hands the launcher's Google sign-in to the game) ---
 $authProject = Join-Path $root "plugins\SupernovaAuth\SupernovaAuth.csproj"
 $authOut = Join-Path $root "build\auth"
 dotnet build $authProject -c Release -o $authOut -nologo -v q
@@ -47,21 +48,7 @@ if ($LASTEXITCODE -ne 0) { throw "The SupernovaAuth build failed." }
 $authVersion = ($authXml.Project.PropertyGroup | ForEach-Object { $_.Version } | Where-Object { $_ } | Select-Object -First 1)
 
 # --- 2. staging ---
-$nuget = Join-Path $env:USERPROFILE ".nuget\packages"
-$reactor = Join-Path $nuget "reactor\$ReactorVersion\lib\net6.0\Reactor.dll"
-$reactorLabel = $ReactorVersion
-if (-not $PatchedReactor) { $PatchedReactor = Join-Path $root "build\reactor\Reactor.dll" }
-if (Test-Path $PatchedReactor) {
-    $reactor = $PatchedReactor
-    $reactorLabel = "$ReactorVersion-supernova.2"
-} else {
-    Write-Warning "Patched Reactor not found: bundling the NuGet build, whose [MethodRpc] does not work on Android."
-}
-$mira = Join-Path $nuget "allofus.miraapi\$MiraApiVersion\lib\net6.0\MiraAPI.dll"
 python (Join-Path $PSScriptRoot "pack-mods.py") --clean `
-    --mod "$(Join-Path $modOut "$assemblyName.dll")=$modVersion" `
-    --lib "$reactor=$reactorLabel" `
-    --lib "$mira=$MiraApiVersion" `
     --lib "$(Join-Path $authOut 'SupernovaAuth.dll')=$authVersion"
 if ($LASTEXITCODE -ne 0) { throw "Staging the DLLs failed." }
 
@@ -76,7 +63,7 @@ if (-not (Test-Path $localProperties)) {
 }
 Push-Location $launcher
 try {
-    & .\gradlew.bat --no-daemon :fusionApp:assembleDebug
+    & .\gradlew.bat --no-daemon :fusionApp:assembleDebug "-PlauncherCatalogUrl=$CatalogUrl" "-PlauncherCatalogKey=$CatalogKey"
     if ($LASTEXITCODE -ne 0) { throw "The Gradle build failed." }
 } finally {
     Pop-Location
