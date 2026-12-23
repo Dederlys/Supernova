@@ -57,8 +57,6 @@
     <string name="bootstrap_game_layout_unsupported">このランチャーはインストール済みの Among Us のビルドに対応していません。ランチャーを更新してください。</string>
     <string name="join_link_failed">部屋のリンクを開けませんでした。</string>
     <string name="join_link_joining">部屋 %1$s に入ります…</string>
-    <string name="screen_record_channel">画面の録画</string>
-    <string name="screen_record_notice">画面を録画しています (ランチャー)</string>
     <string name="home_row_google">Google</string>
     <string name="google_sign_in_done">Google でログインしました。</string>
     <string name="google_sign_in_failed">Google のログインが完了しませんでした。Among Us のアカウントのページが開いてから、上の戻るボタンを押してください。</string>
