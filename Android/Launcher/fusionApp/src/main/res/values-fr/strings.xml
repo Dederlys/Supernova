@@ -115,9 +115,9 @@
     <string name="mod_status_ready">%1$s</string>
     <string name="mod_status_to_download">%1$s, à télécharger (%2$s)</string>
     <string name="mod_requires">Nécessite : %1$s</string>
-    <string name="mod_edition_button">Édition : %1$s</string>
-    <string name="mod_version_button">Version : %1$s</string>
-    <string name="mod_version_button_latest">Version : dernière</string>
+    <string name="mod_edition_button">Édition&#160;:&#160;%1$s&#160;▾</string>
+    <string name="mod_version_button">Version&#160;:&#160;%1$s&#160;▾</string>
+    <string name="mod_version_button_latest">Version&#160;:&#160;dernière&#160;▾</string>
     <string name="mod_edition_title">Édition</string>
     <string name="mod_version_title">Version</string>
     <string name="mod_version_latest">Dernière version (%1$s)</string>

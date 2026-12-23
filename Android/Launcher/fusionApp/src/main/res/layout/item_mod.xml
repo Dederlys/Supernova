@@ -87,38 +87,36 @@
             android:max="1000"
             android:visibility="gone" />
 
-        <!-- Edition and version of the chosen mod: two halves of one line, one line of text each. -->
-        <LinearLayout
+        <!-- Edition and version of the chosen mod: two outlined buttons, so they read as choices.
+             A ChipGroup lays them side by side and moves the second one to its own line when the
+             screen is too narrow or an edition name too long for both to fit. -->
+        <com.google.android.material.chip.ChipGroup
             android:id="@+id/mod_options"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:orientation="horizontal"
-            android:visibility="gone">
+            android:layout_marginTop="8dp"
+            android:visibility="gone"
+            app:chipSpacingHorizontal="8dp"
+            app:chipSpacingVertical="0dp">
 
             <Button
                 android:id="@+id/mod_edition"
-                style="@style/Widget.Launcher.Button.Text"
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:layout_weight="1"
-                android:gravity="start|center_vertical"
+                style="@style/Widget.Launcher.Button.Outlined"
+                android:layout_width="wrap_content"
+                android:layout_height="48dp"
                 android:maxLines="1"
-                android:ellipsize="end"
-                android:paddingStart="0dp"
-                android:paddingEnd="4dp" />
+                android:paddingStart="16dp"
+                android:paddingEnd="16dp" />
 
             <Button
                 android:id="@+id/mod_version"
-                style="@style/Widget.Launcher.Button.Text"
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:layout_weight="1"
-                android:gravity="start|center_vertical"
+                style="@style/Widget.Launcher.Button.Outlined"
+                android:layout_width="wrap_content"
+                android:layout_height="48dp"
                 android:maxLines="1"
-                android:ellipsize="end"
-                android:paddingStart="0dp"
-                android:paddingEnd="4dp" />
-        </LinearLayout>
+                android:paddingStart="16dp"
+                android:paddingEnd="16dp" />
+        </com.google.android.material.chip.ChipGroup>
 
         <Button
             android:id="@+id/mod_action"
