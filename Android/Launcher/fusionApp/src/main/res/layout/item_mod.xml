@@ -13,96 +13,111 @@
     app:rippleColor="#333FA9F5"
     app:cardBackgroundColor="@color/lc_ash">
 
+    <!-- The text takes the full width of the card; the buttons sit on their own lines below it. -->
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:orientation="horizontal"
-        android:gravity="center_vertical"
+        android:orientation="vertical"
         android:paddingTop="14dp"
-        android:paddingBottom="14dp"
+        android:paddingBottom="8dp"
         android:paddingStart="16dp"
-        android:paddingEnd="8dp">
-
-        <RadioButton
-            android:id="@+id/mod_selected"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginEnd="8dp"
-            android:clickable="false"
-            android:focusable="false"
-            android:importantForAccessibility="no" />
+        android:paddingEnd="16dp">
 
         <LinearLayout
-            android:layout_width="0dp"
+            android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_weight="1"
-            android:orientation="vertical">
+            android:orientation="horizontal"
+            android:gravity="center_vertical">
 
-            <TextView
-                android:id="@+id/mod_name"
-                android:layout_width="match_parent"
+            <RadioButton
+                android:id="@+id/mod_selected"
+                android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:textAppearance="?attr/textAppearanceTitleMedium"
-                android:textStyle="bold"
-                android:textColor="@color/lc_afterglow" />
-
-            <TextView
-                android:id="@+id/mod_summary"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="2dp"
-                android:textAppearance="?attr/textAppearanceBodySmall"
-                android:textColor="@color/lc_slate" />
-
-            <TextView
-                android:id="@+id/mod_status"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="4dp"
-                android:textAppearance="@style/TextAppearance.Launcher.Readout" />
-
-            <TextView
-                android:id="@+id/mod_requires"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="2dp"
-                android:textAppearance="?attr/textAppearanceBodySmall"
-                android:textColor="@color/lc_slate"
-                android:visibility="gone" />
+                android:layout_marginEnd="8dp"
+                android:clickable="false"
+                android:focusable="false"
+                android:importantForAccessibility="no" />
 
             <LinearLayout
-                android:id="@+id/mod_options"
-                android:layout_width="match_parent"
+                android:layout_width="0dp"
                 android:layout_height="wrap_content"
-                android:orientation="horizontal"
-                android:visibility="gone">
+                android:layout_weight="1"
+                android:orientation="vertical">
 
-                <Button
-                    android:id="@+id/mod_edition"
-                    style="@style/Widget.Launcher.Button.Text"
-                    android:layout_width="wrap_content"
+                <TextView
+                    android:id="@+id/mod_name"
+                    android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginEnd="4dp"
-                    android:minWidth="0dp"
-                    android:paddingStart="0dp" />
+                    android:textAppearance="?attr/textAppearanceTitleMedium"
+                    android:textStyle="bold"
+                    android:textColor="@color/lc_afterglow" />
 
-                <Button
-                    android:id="@+id/mod_version"
-                    style="@style/Widget.Launcher.Button.Text"
-                    android:layout_width="wrap_content"
+                <TextView
+                    android:id="@+id/mod_summary"
+                    android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:minWidth="0dp"
-                    android:paddingStart="0dp" />
+                    android:layout_marginTop="2dp"
+                    android:textAppearance="?attr/textAppearanceBodySmall"
+                    android:textColor="@color/lc_slate" />
+
+                <TextView
+                    android:id="@+id/mod_status"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="4dp"
+                    android:textAppearance="@style/TextAppearance.Launcher.Readout" />
+
+                <TextView
+                    android:id="@+id/mod_requires"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="2dp"
+                    android:textAppearance="?attr/textAppearanceBodySmall"
+                    android:textColor="@color/lc_slate"
+                    android:visibility="gone" />
             </LinearLayout>
+        </LinearLayout>
 
-            <ProgressBar
-                android:id="@+id/mod_progress"
-                style="?android:attr/progressBarStyleHorizontal"
-                android:layout_width="match_parent"
+        <ProgressBar
+            android:id="@+id/mod_progress"
+            style="?android:attr/progressBarStyleHorizontal"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="6dp"
+            android:max="1000"
+            android:visibility="gone" />
+
+        <!-- Edition and version of the chosen mod: two halves of one line, one line of text each. -->
+        <LinearLayout
+            android:id="@+id/mod_options"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal"
+            android:visibility="gone">
+
+            <Button
+                android:id="@+id/mod_edition"
+                style="@style/Widget.Launcher.Button.Text"
+                android:layout_width="0dp"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="6dp"
-                android:max="1000"
-                android:visibility="gone" />
+                android:layout_weight="1"
+                android:gravity="start|center_vertical"
+                android:maxLines="1"
+                android:ellipsize="end"
+                android:paddingStart="0dp"
+                android:paddingEnd="4dp" />
+
+            <Button
+                android:id="@+id/mod_version"
+                style="@style/Widget.Launcher.Button.Text"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:gravity="start|center_vertical"
+                android:maxLines="1"
+                android:ellipsize="end"
+                android:paddingStart="0dp"
+                android:paddingEnd="4dp" />
         </LinearLayout>
 
         <Button
@@ -110,6 +125,8 @@
             style="@style/Widget.Launcher.Button.Text"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
+            android:layout_gravity="end"
+            android:maxLines="1"
             android:visibility="gone" />
     </LinearLayout>
 </com.google.android.material.card.MaterialCardView>

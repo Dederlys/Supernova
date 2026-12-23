@@ -117,7 +117,7 @@
     <string name="mod_requires">Nécessite : %1$s</string>
     <string name="mod_edition_button">Édition : %1$s</string>
     <string name="mod_version_button">Version : %1$s</string>
-    <string name="mod_version_button_latest">Version : dernière (%1$s)</string>
+    <string name="mod_version_button_latest">Version : dernière</string>
     <string name="mod_edition_title">Édition</string>
     <string name="mod_version_title">Version</string>
     <string name="mod_version_latest">Dernière version (%1$s)</string>
