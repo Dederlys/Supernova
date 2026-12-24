@@ -25,7 +25,9 @@ La connexion est facultative. Elle sert à retrouver votre compte Among Us dans 
 
 ## Le jeu
 
-Among Us, édité par Innersloth, tourne à l'intérieur de Supernova. Ses échanges avec les serveurs d'Innersloth et avec les serveurs de jeu que vous choisissez ne passent pas par le développeur de Supernova. Ils relèvent des règles de confidentialité d'Innersloth et de celles de ces serveurs. Les mods du catalogue n'envoient rien à leurs auteurs. Ils n'échangent qu'avec ces serveurs de jeu, pour les besoins de la partie : par exemple la liste des mods chargés, qui sert à vérifier que tous les joueurs ont les mêmes.
+Among Us, édité par Innersloth, tourne à l'intérieur de Supernova. Ses échanges avec les serveurs d'Innersloth et avec les serveurs de jeu que vous choisissez ne passent pas par le développeur de Supernova. Ils relèvent des règles de confidentialité d'Innersloth et de celles de ces serveurs.
+
+Projet Mogus ajoute à la liste des régions un serveur de jeu non officiel, « Modded EU », et le choisit à son ajout, parce que les serveurs officiels refusent les joueurs moddés. Ce serveur est tenu par un tiers : ni par Innersloth, ni par le développeur de Supernova. Comme tout serveur de jeu, il voit votre adresse IP, votre nom de joueur et le déroulement de la partie. Vous pouvez choisir une autre région dans le jeu. Les mods du catalogue n'envoient rien à leurs auteurs. Ils n'échangent qu'avec ces serveurs de jeu, pour les besoins de la partie : par exemple la liste des mods chargés, qui sert à vérifier que tous les joueurs ont les mêmes.
 
 ## Journaux
 
@@ -84,7 +86,9 @@ Signing in is optional. It lets the game find your Among Us account.
 
 ## The game
 
-Among Us, published by Innersloth, runs inside Supernova. Its exchanges with Innersloth's servers and with the game servers you choose do not go through Supernova's developer. They are covered by Innersloth's privacy policy and by those servers' own policies. The mods in the catalogue send nothing to their authors. They only talk to those game servers, for the needs of the game: for example the list of loaded mods, used to check that all players have the same ones.
+Among Us, published by Innersloth, runs inside Supernova. Its exchanges with Innersloth's servers and with the game servers you choose do not go through Supernova's developer. They are covered by Innersloth's privacy policy and by those servers' own policies.
+
+Projet Mogus adds an unofficial game server, "Modded EU", to the region list and selects it when adding it, because the official servers turn modded players away. That server is run by a third party: neither Innersloth nor Supernova's developer. Like any game server, it sees your IP address, your player name and what happens in the game. You can pick another region in the game. The mods in the catalogue send nothing to their authors. They only talk to those game servers, for the needs of the game: for example the list of loaded mods, used to check that all players have the same ones.
 
 ## Logs
 
