@@ -47,7 +47,7 @@ Supernova ne demande l'accès ni aux contacts, ni à la position, ni au micro, n
 
 ## Enfants
 
-Supernova ne s'adresse pas aux enfants et ne collecte pas de données les concernant, pas plus que sur les autres utilisateurs.
+Supernova ne s'adresse pas aux enfants de moins de 13 ans. L'application ne collecte pas de données les concernant, pas plus que sur les autres utilisateurs.
 
 ## Modifications
 
@@ -108,7 +108,7 @@ Supernova asks for no access to contacts, location, microphone, camera or the ph
 
 ## Children
 
-Supernova is not aimed at children and collects no data about them, or about any other user.
+Supernova is not aimed at children under 13. The app collects no data about them, or about any other user.
 
 ## Changes
 
